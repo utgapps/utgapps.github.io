@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ENTRY_FILE } from "./lib/preview";
+import type { ProjectKind } from "./lib/types";
 
 /* The project's files, as a tree, down the left of the workspace.
 
@@ -10,11 +11,25 @@ import { ENTRY_FILE } from "./lib/preview";
    what is in it. The cost is that a folder with nothing in it cannot exist, so
    "New folder" asks for the first file at the same time. */
 
-const ALLOWED = [".html", ".css", ".js", ".json", ".svg", ".txt", ".md", ".py"];
+/* What each kind of project may hold. A Java project runs .java files, and
+   notes and data beside them; a web page's files would only be clutter there. */
+const ALLOWED: Record<ProjectKind, string[]> = {
+  web: [".html", ".css", ".js", ".json", ".svg", ".txt", ".md", ".py"],
+  java: [".java", ".txt", ".md"],
+  pixelpad: [".html", ".css", ".js", ".json", ".svg", ".txt", ".md", ".py"],
+};
+const EXAMPLES: Record<ProjectKind, { file: string; nested: string }> = {
+  web: { file: "style.css", nested: "css/style.css" },
+  java: { file: "Enemy.java", nested: "shapes/Circle.java" },
+  pixelpad: { file: "style.css", nested: "css/style.css" },
+};
+/* Java names a public class after its file, so the file's name has to be one a
+   class can have. "my-enemy.java" would make a file that can never compile. */
+const JAVA_CLASS_NAME = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const MAX_FILES = 40;
 const MAX_DEPTH = 4;
 
-export function checkPath(path: string, existing: string[]): string | null {
+export function checkPath(path: string, existing: string[], kind: ProjectKind = "web"): string | null {
   const clean = path.trim().replace(/^\/+/, "").replace(/\\/g, "/");
   if (!clean) return "Give the file a name.";
   if (clean.endsWith("/")) return "That is a folder. Add a file name after the slash.";
@@ -22,8 +37,17 @@ export function checkPath(path: string, existing: string[]): string | null {
   if (clean.split("/").some((part) => part === "." || part === "..")) return "Paths cannot contain . or ..";
   if (!/^[A-Za-z0-9._/-]+$/.test(clean)) return "Use letters, numbers, dots, dashes and slashes only.";
   if (clean.split("/").length > MAX_DEPTH) return `Keep folders at most ${MAX_DEPTH - 1} deep.`;
-  if (!ALLOWED.some((ext) => clean.toLowerCase().endsWith(ext))) {
-    return `The name has to end with ${ALLOWED.join(", ")}.`;
+  const allowed = ALLOWED[kind];
+  if (!allowed.some((ext) => clean.toLowerCase().endsWith(ext))) {
+    return `The name has to end with ${allowed.join(", ")}.`;
+  }
+  if (clean.endsWith(".java")) {
+    const className = clean.split("/").pop()!.slice(0, -".java".length);
+    if (!JAVA_CLASS_NAME.test(className)) {
+      return "A Java file is named after its class: letters and numbers only, no dashes or spaces, like Enemy.java.";
+    }
+  } else if (clean.toLowerCase().endsWith(".java")) {
+    return "Java needs .java in small letters, like Enemy.java.";
   }
   if (existing.includes(clean)) return "There is already a file with that name.";
   if (existing.length >= MAX_FILES) return `That is ${MAX_FILES} files already - delete one first.`;
@@ -66,15 +90,18 @@ function icon(name: string) {
   if (name.endsWith(".css")) return "◆";
   if (name.endsWith(".js")) return "▸";
   if (name.endsWith(".py")) return "▸";
+  if (name.endsWith(".java")) return "▸";
   return "•";
 }
 
-export function FileTree({ files, active, entry = ENTRY_FILE, onOpen, onAdd, onRename, onDelete, readOnly }: {
+export function FileTree({ files, active, entry = ENTRY_FILE, kind = "web", onOpen, onAdd, onRename, onDelete, readOnly }: {
   files: string[];
   active: string;
   // Which file the Run button starts from. index.html for a web project,
   // Game.start.py for a game - so the "start" badge points at the right one.
   entry?: string;
+  // Which files the project may hold: a Java project takes .java files.
+  kind?: ProjectKind;
   onOpen: (path: string) => void;
   onAdd: (path: string) => void;
   onRename: (from: string, to: string) => void;
@@ -93,7 +120,7 @@ export function FileTree({ files, active, entry = ENTRY_FILE, onOpen, onAdd, onR
   }
   function commit() {
     const path = normalizePath(draft);
-    const bad = checkPath(path, files);
+    const bad = checkPath(path, files, kind);
     if (bad) { setProblem(bad); return; }
     onAdd(path);
     setAdding(null);
@@ -143,7 +170,7 @@ export function FileTree({ files, active, entry = ENTRY_FILE, onOpen, onAdd, onR
     <div className="tf-list">{render(tree, 0)}</div>
     {adding !== null && (
       <div className="tf-new">
-        <input autoFocus value={draft} placeholder="style.css or css/style.css"
+        <input autoFocus value={draft} placeholder={`${EXAMPLES[kind].file} or ${EXAMPLES[kind].nested}`}
                onChange={(event) => { setDraft(event.target.value); setProblem(""); }}
                onKeyDown={(event) => {
                  if (event.key === "Enter") commit();
@@ -155,7 +182,7 @@ export function FileTree({ files, active, entry = ENTRY_FILE, onOpen, onAdd, onR
         </div>
         {problem
           ? <p className="tf-problem">{problem}</p>
-          : <p className="tf-hint">Type a folder in the name to make one: <code>css/style.css</code></p>}
+          : <p className="tf-hint">Type a folder in the name to make one: <code>{EXAMPLES[kind].nested}</code></p>}
       </div>
     )}
   </aside>;

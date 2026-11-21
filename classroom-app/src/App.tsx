@@ -1371,6 +1371,18 @@ export function CollabWorkspace({ doc, awareness, files, kind = "web", title = "
   return <FileWorkspace doc={doc} awareness={awareness} files={files} kind={kind} title={title} readOnly={readOnly} />;
 }
 
+/* What a new file starts with. A .java file opens with its class already
+   declared, named after the file, because Java refuses a public class whose
+   name does not match its file - the first thing a student would otherwise hit. */
+function newFileText(path: string): string {
+  if (!path.endsWith(".java")) return "";
+  const className = path.split("/").pop()!.slice(0, -".java".length);
+  return `public class ${className} {
+  
+}
+`;
+}
+
 function FileWorkspace({ doc, awareness, files, kind, title, readOnly }: { doc: Y.Doc; awareness: Awareness; files: Record<string, string>; kind: ProjectKind; title: string; readOnly?: boolean }) {
   const names = Object.keys(files).length ? Object.keys(files) : fileNames(doc);
   // Where a run starts: the page for a web project, the first panel for a game.
@@ -1383,7 +1395,7 @@ function FileWorkspace({ doc, awareness, files, kind, title, readOnly }: { doc: 
      Folders are implicit: creating "css/style.css" creates the folder. */
   function addFile(path: string) {
     const map = filesMap(doc);
-    if (!map.has(path)) map.set(path, new Y.Text());
+    if (!map.has(path)) map.set(path, new Y.Text(newFileText(path)));
     setFile(path);
   }
   function renameFile(from: string, to: string) {
@@ -1448,7 +1460,7 @@ function FileWorkspace({ doc, awareness, files, kind, title, readOnly }: { doc: 
   }
 
   return <div className="editor-grid">
-    <FileTree files={names} active={file} entry={entry} onOpen={setFile} onAdd={addFile}
+    <FileTree files={names} active={file} entry={entry} kind={kind} onOpen={setFile} onAdd={addFile}
               onRename={renameFile} onDelete={removeFile} readOnly={readOnly} />
     <section className="code-panel">
       <div className="code-head">
