@@ -63,6 +63,48 @@ export function compileJava(files: JavaFile[]): CompileResult {
 
 function baseName(path: string) { return path.replace(/^.*[\\/]/, ""); }
 
+/** The files one program needs, found the way javac finds them: start from the file
+    the student ran, and for each class it cannot find, add the file named after that
+    class (class Hour lives in Hour.java), until nothing is missing. A project holds
+    several separate programs, so nothing else comes along - not a file whose class
+    name only appears in a string, a comment or as a variable's name. Matching names
+    in the text pulled day.java into a run of daysofweek.java over "a day of the week". */
+export function programFiles(files: JavaFile[], start: string): JavaFile[] {
+  const javaFiles = files.filter((file) => file.name.endsWith(".java"));
+  const first = javaFiles.find((file) => file.name === start)
+    ?? javaFiles.find((file) => baseName(file.name) === "Main.java") ?? javaFiles[0];
+  if (!first) return [];
+  const byClass = new Map<string, JavaFile>();
+  for (const file of javaFiles) {
+    const className = baseName(file.name).replace(/\.java$/, "");
+    if (!byClass.has(className)) byClass.set(className, file);
+  }
+  const chosen = [first];
+  for (;;) {
+    const added = missingClasses(chosen).map((name) => byClass.get(name))
+      .filter((file): file is JavaFile => !!file && !chosen.includes(file));
+    if (!added.length) return chosen;
+    for (const file of added) if (!chosen.includes(file)) chosen.push(file);
+  }
+}
+
+/* The classes these files use and nobody here declares: what javac would go and
+   look for. A name used like a class (new Hour(), Hour h, Hour.main()) only - an
+   unknown plain variable is a typo, not a file to fetch. While a file does not
+   parse, nothing can be known, and the compile will report that first anyway. */
+const MISSING_CLASS = new Set(["cant-resolve-class", "cant-resolve-location"]);
+function missingClasses(files: JavaFile[]): string[] {
+  const parsed: SourceFile[] = [];
+  for (const file of files) {
+    const name = baseName(file.name);
+    try { parsed.push({ name, source: file.source, unit: parse(file.source, name) }); } catch { return []; }
+  }
+  const names = check(parsed).diagnostics.filter((diagnostic) => MISSING_CLASS.has(diagnostic.code))
+    .map((diagnostic) => /^symbol:\s+(?:class|variable)\s+([A-Za-z_$][\w$]*)$/.exec(diagnostic.details[0] ?? "")?.[1])
+    .filter((name): name is string => !!name);
+  return [...new Set(names)];
+}
+
 /** The class `java Main` would run: the first file's public class, else another class in that
     file with a main. Never a class from another file: a project holds several separate
     programs, and the first file is the one the student pressed Run on. Starting some other

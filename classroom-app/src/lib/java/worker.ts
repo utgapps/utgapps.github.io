@@ -2,20 +2,20 @@
    away. Stop is the page terminating this worker, which is the only stop that
    also works on `while (true) {}`, so nothing in here has to be interruptible.
 
-   page -> worker   { type: "run", files }   { type: "input", text }   { type: "eof" }
-   worker -> page   { type: "compiled", ok, text }        compile errors, javac-style
+   page -> worker   { type: "run", files, start }   { type: "input", text }   { type: "eof" }
+   worker -> page   { type: "compiled", ok, text, files } compile errors, javac-style; the files used
                     { type: "output", chunks }            [{ stream: "out" | "err", text }]
                     { type: "waiting" }                   the program is reading the keyboard
                     { type: "exit", status }
 */
-import { compileJava, type JavaFile } from "./index";
+import { compileJava, programFiles, type JavaFile } from "./index";
 import { JavaSession } from "./session";
 import type { Stream } from "./runtime";
 
-export type ToWorker = { type: "run"; files: JavaFile[] } | { type: "input"; text: string } | { type: "eof" };
+export type ToWorker = { type: "run"; files: JavaFile[]; start: string } | { type: "input"; text: string } | { type: "eof" };
 export type OutputChunk = { stream: Stream; text: string };
 export type FromWorker =
-  | { type: "compiled"; ok: boolean; text: string; onlyUnsupported: boolean }
+  | { type: "compiled"; ok: boolean; text: string; onlyUnsupported: boolean; files: string[] }
   | { type: "output"; chunks: OutputChunk[] }
   | { type: "waiting" }
   | { type: "exit"; status: number };
@@ -90,9 +90,12 @@ scope.onmessage = (event) => {
   const message = event.data;
   if (message.type === "run") {
     if (session) return;
-    const compiled = compileJava(message.files);
+    // Every .java file arrives; only the ones this program needs are compiled.
+    const program = programFiles(message.files, message.start);
+    const compiled = compileJava(program);
     scope.postMessage({ type: "compiled", ok: compiled.ok, text: compiled.ok ? "" : compiled.text,
-                        onlyUnsupported: compiled.ok ? false : compiled.onlyUnsupported });
+                        onlyUnsupported: compiled.ok ? false : compiled.onlyUnsupported,
+                        files: program.map((file) => file.name) });
     if (!compiled.ok) { scope.postMessage({ type: "exit", status: 1 }); return; }
     session = new JavaSession(compiled.code, { write });
     pump();

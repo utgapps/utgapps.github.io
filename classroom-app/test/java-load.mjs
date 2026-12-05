@@ -32,7 +32,7 @@ export async function loadJava() {
     plugins: mutationPlugin(),
     stdin: {
       contents: [
-        'export { compileJava } from "./src/lib/java/index.ts";',
+        'export { compileJava, programFiles } from "./src/lib/java/index.ts";',
         'export { JavaSession } from "./src/lib/java/session.ts";',
         'export { library } from "./src/lib/java/library.ts";',
         'export { createRuntime } from "./src/lib/java/runtime.ts";',

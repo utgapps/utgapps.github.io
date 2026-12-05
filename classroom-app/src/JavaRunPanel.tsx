@@ -17,39 +17,13 @@ function javaFiles(files: Record<string, string>) {
     .map((name) => ({ name, source: files[name] }));
 }
 
-const TYPE_DECLARATION = /\b(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/g;
-
-/* The code without its comments and the insides of its strings, so a class is
-   only "named" by code that uses it. "a day of the week" in a println named the
-   class in day.java and pulled that whole program into the run. */
-const NOT_CODE = /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
-function codeOnly(source: string) { return source.replace(NOT_CODE, (text) => text.startsWith("/") ? " " : '""'); }
-
-/** What a run compiles: the open .java file first, then every other .java file
-    whose class it names, and the ones those name in turn. A CS701 week is one
-    project holding several separate programs, each with its own main. Compiling
-    all of them would let one half-typed program stop the finished one beside it
-    from running, and would start whichever file happened to sort first. With no
-    .java file open, the run starts at Main.java, as `java Main` would. */
-export function runnableFiles(files: Record<string, string>, active?: string) {
-  const all = javaFiles(files);
-  const start = all.find((file) => file.name === active) ?? all[0];
-  if (!start) return [];
-  const declared = all.map((file) => ({ file, types: [...codeOnly(file.source).matchAll(TYPE_DECLARATION)].map((match) => match[1]) }));
-  const chosen = [start];
-  for (let index = 0; index < chosen.length; index++) {
-    const source = codeOnly(chosen[index].source);
-    for (const { file, types } of declared) {
-      if (chosen.includes(file)) continue;
-      if (types.some((type) => new RegExp(`\\b${type.replace(/\$/g, "\\$")}\\b`).test(source))) chosen.push(file);
-    }
-  }
-  return chosen;
-}
-
-function sameSources(first: { name: string; source: string }[], second: { name: string; source: string }[]) {
-  return first.length === second.length
-    && first.every((file, index) => file.name === second[index].name && file.source === second[index].source);
+/** Where a run starts: the .java file open in the editor, else Main.java, as
+    `java Main` would. Which other files the program needs is the compiler's call
+    (programFiles in src/lib/java): the file named after each class it uses, as
+    javac looks for them. A CS701 week is one project holding several separate
+    programs, and one half-typed program must not stop the one beside it. */
+function startFile(all: { name: string }[], active?: string) {
+  return all.find((file) => file.name === active)?.name ?? all[0]?.name ?? "Main.java";
 }
 
 /** `active` is the file open in the editor: Run starts there. */
@@ -61,16 +35,17 @@ export function JavaRunPanel({ files, active }: { files: Record<string, string>;
   const [, setVersion] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
   const [exitStatus, setExitStatus] = useState(0);
+  // The files the last run compiled, as they were then: the start file at once, the rest once the worker says.
   const [ranFiles, setRanFiles] = useState<{ name: string; source: string }[] | null>(null);
   const [typed, setTyped] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const live = status === "running" || status === "waiting";
-  const sources = runnableFiles(files, active);
-  const startName = sources.length ? sources[0].name : "Main.java";
+  const sources = javaFiles(files);
+  const startName = startFile(sources, active);
   // Switching to another program is not "your code changed": that one has not run yet.
   const ranThis = ranFiles !== null && ranFiles.length > 0 && ranFiles[0].name === startName;
-  const stale = ranThis && !sameSources(ranFiles!, sources);
+  const stale = ranThis && ranFiles!.some((file) => files[file.name] !== file.source);
 
   /** Redraw at most once a frame, however fast the program prints. */
   function redraw() {
@@ -105,8 +80,9 @@ export function JavaRunPanel({ files, active }: { files: Record<string, string>;
     stopWorker();
     clear();
     setTyped("");
-    setRanFiles(sources);
-    if (!sources.length) {
+    const sent = sources;
+    setRanFiles(sent.filter((file) => file.name === startName));
+    if (!sent.length) {
       append("err", "There is no .java file in this project to run.\n");
       setStatus("failed");
       return;
@@ -119,6 +95,7 @@ export function JavaRunPanel({ files, active }: { files: Record<string, string>;
       if (workerRef.current !== worker) return;     // a run that was already replaced
       const message = event.data;
       if (message.type === "compiled") {
+        setRanFiles(message.files.map((name) => sent.find((file) => file.name === name)).filter((file) => file !== undefined));
         if (!message.ok) {
           append(message.onlyUnsupported ? "note" : "err", message.text);
           compiledStatus = message.onlyUnsupported ? "unsupported" : "uncompiled";
@@ -138,7 +115,7 @@ export function JavaRunPanel({ files, active }: { files: Record<string, string>;
       setStatus("failed");
       stopWorker();
     };
-    worker.postMessage({ type: "run", files: sources } satisfies ToWorker);
+    worker.postMessage({ type: "run", files: sent, start: startName } satisfies ToWorker);
   }
 
   function stop() {
