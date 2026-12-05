@@ -232,6 +232,7 @@ body.running-full { overflow: hidden; }
 .kind-badge { border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .kind-badge.web { color: #0a6299; background: #e7f7ff; }.kind-badge.java { color: #6d5a22; background: #f6efdc; }
 .kind-badge.game { color: #2f6b3a; background: #e6f7ea; }
+.kind-badge.python { color: #2c4f8a; background: #e8eefa; }
 .project-card.new, .project-card.coedit { align-content: center; justify-items: center; gap: 6px; padding: 24px; border-style: dashed; color: #4d6871; text-align: center; }
 .project-card.new:hover { border-color: #01aefd; color: #0a6299; }
 .project-card.new .plus, .project-card.coedit .plus { font-size: 22px; }

@@ -16,11 +16,13 @@ import type { ProjectKind } from "./lib/types";
 const ALLOWED: Record<ProjectKind, string[]> = {
   web: [".html", ".css", ".js", ".json", ".svg", ".txt", ".md", ".py"],
   java: [".java", ".txt", ".md"],
+  python: [".py", ".txt", ".md", ".csv", ".json"],
   pixelpad: [".html", ".css", ".js", ".json", ".svg", ".txt", ".md", ".py"],
 };
 const EXAMPLES: Record<ProjectKind, { file: string; nested: string }> = {
   web: { file: "style.css", nested: "css/style.css" },
   java: { file: "Enemy.java", nested: "shapes/Circle.java" },
+  python: { file: "helpers.py", nested: "data/scores.txt" },
   pixelpad: { file: "style.css", nested: "css/style.css" },
 };
 /* Java names a public class after its file, so the file's name has to be one a

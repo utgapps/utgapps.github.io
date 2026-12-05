@@ -14,7 +14,7 @@ const SITE_TOOLS = ["pixel-art", "animator", "digital-art", "modeling", "camp", 
    in rows students saved long before the editor was named; it is a column
    value, not a label, so renaming it would be a migration rather than a
    rename. Nothing a student sees comes from this list. */
-const PROJECT_KINDS = ["web", "java", "pixelpad"];
+const PROJECT_KINDS = ["web", "java", "python", "pixelpad"];
 const PROJECT_LIMIT = 30;
 const PLAY_GAMES = ["catch", "whack", "flappy", "subway", "geo", "crossy", "pong", "brick", "doodle", "shooter", "heli", "slice", "dodge", "stack", "fishing", "rhythm", "lander", "platformer", "cookie", "pacman", "drift"];
 

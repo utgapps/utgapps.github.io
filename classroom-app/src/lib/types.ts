@@ -22,7 +22,9 @@ export type Device = {
    Nothing a student sees comes from here - see KIND_LABEL in ProjectPicker. */
 export const GAME_KIND = "pixelpad" as const;
 
-export type ProjectKind = "web" | "java" | typeof GAME_KIND;
+/* "python" is regular Python - a program in a console, as `python main.py`
+   runs it - which is a different thing from a Python game (GAME_KIND). */
+export type ProjectKind = "web" | "java" | "python" | typeof GAME_KIND;
 
 /** A game's own bookkeeping: its rooms, pictures and sounds, one a line. Here
  *  rather than in game-project.ts so code that only writes one need not load
@@ -75,7 +77,7 @@ export type PendingJoin = {
 // Required argument rather than a default: both call sites should be looked at
 // when a new kind appears, not silently fall through to "web".
 export const starterFiles = (kind: ProjectKind): Record<string, string> =>
-  kind === "java" ? javaStarter() : kind === GAME_KIND ? gameStarter() : webStarter();
+  kind === "java" ? javaStarter() : kind === "python" ? pythonStarter() : kind === GAME_KIND ? gameStarter() : webStarter();
 
 // Only the page to start with. Making a stylesheet and a script - and wiring
 // them up yourself - is worth learning, so the editor no longer does it behind
@@ -110,6 +112,21 @@ const javaStarter = (): Record<string, string> => ({
     "beside the editor. When it reads from a Scanner, type into the console and\n" +
     "press Enter. Stop ends a program that runs forever.\n\n" +
     "Java starts at public static void main(String[] args) in Main.java.\n",
+});
+
+const pythonStarter = (): Record<string, string> => ({
+  "main.py":
+    'print("Hello, UTG!")\n',
+  "NOTES.md":
+    "# Python notes\n\n" +
+    "Write your Python here. It saves and syncs exactly like a web project, and\n" +
+    "your teacher can see it live.\n\n" +
+    "Press Run (or Ctrl+Enter) and the file open in the editor runs in the console\n" +
+    "beside it, as `python main.py` runs in a terminal. When your program calls\n" +
+    "input(), type into the console and press Enter. Stop ends a program that runs\n" +
+    "forever.\n\n" +
+    "Add more .py files and import them: a file called helpers.py is\n" +
+    "`import helpers`.\n",
 });
 
 /* A new game is empty - no code, no pictures, nothing in game.txt.

@@ -18,6 +18,7 @@ import { usePreviewPages } from "./lib/usePreviewPages";
 import { buildGamePreview, GAME_ENTRY, useGameAudio } from "./lib/game-project";
 import { RunPanel } from "./RunPanel";
 import { JavaRunPanel } from "./JavaRunPanel";
+import { PythonRunPanel } from "./PythonRunPanel";
 import { GameEditor } from "./GameEditor";
 import { KIND_LABEL, ProjectPicker } from "./ProjectPicker";
 import { CoEditBox, CoEditGuest, type CoEditHandle } from "./CoEdit";
@@ -903,6 +904,7 @@ function StaticPreview({ files, kind }: { files: Record<string, string>; kind: P
      student hears. */
   const audio = useGameAudio(files);
   if (kind === "java") return <JavaRunPanel files={files} />;
+  if (kind === "python") return <PythonRunPanel files={files} />;
   return nonce
     ? <>
         {pages.canGoBack && <button className="text-button" onClick={pages.back}>&larr; Back from {pages.page.split("#")[0]}</button>}
@@ -1386,7 +1388,7 @@ function newFileText(path: string): string {
 function FileWorkspace({ doc, awareness, files, kind, title, readOnly }: { doc: Y.Doc; awareness: Awareness; files: Record<string, string>; kind: ProjectKind; title: string; readOnly?: boolean }) {
   const names = Object.keys(files).length ? Object.keys(files) : fileNames(doc);
   // Where a run starts: the page for a web project, the first panel for a game.
-  const entry = kind === GAME_KIND ? GAME_ENTRY : kind === "java" ? "Main.java" : ENTRY_FILE;
+  const entry = kind === GAME_KIND ? GAME_ENTRY : kind === "java" ? "Main.java" : kind === "python" ? "main.py" : ENTRY_FILE;
   const [file, setFile] = useState(names.includes(entry) ? entry : (names[0] || entry));
   useEffect(() => { if (names.length && !names.includes(file)) setFile(names[0]); }, [names, file]);
 
@@ -1471,8 +1473,8 @@ function FileWorkspace({ doc, awareness, files, kind, title, readOnly }: { doc: 
       </div>
       <CollabEditor doc={doc} file={file} awareness={awareness} readOnly={readOnly} />
     </section>
-    {kind === "java"
-      ? <JavaRunPanel files={files} active={file} />
+    {kind === "java" ? <JavaRunPanel files={files} active={file} />
+      : kind === "python" ? <PythonRunPanel files={files} active={file} />
       : <RunPanel files={files} kind={kind} />}
   </div>;
 }
