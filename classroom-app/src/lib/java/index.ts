@@ -63,7 +63,11 @@ export function compileJava(files: JavaFile[]): CompileResult {
 
 function baseName(path: string) { return path.replace(/^.*[\\/]/, ""); }
 
-/** The class `java Main` would run: the first file's public class, else any class with a main. */
+/** The class `java Main` would run: the first file's public class, else another class in that
+    file with a main. Never a class from another file: a project holds several separate
+    programs, and the first file is the one the student pressed Run on. Starting some other
+    program's main because theirs is missing ran day.java's "Enter your day:" for a student
+    whose daysofweek.java had its main misnamed - the wrong program, and no word of why. */
 function findEntry(classes: ClassInfo[], parsed: SourceFile[]): ClassInfo | string {
   const hasMain = (info: ClassInfo) => info.methods.some((method) => method.name === "main" && method.isStatic
     && method.parameters.length === 1 && erasedDescriptor(method.parameters[0]) === "Ajava_lang_String"
@@ -74,7 +78,7 @@ function findEntry(classes: ClassInfo[], parsed: SourceFile[]): ClassInfo | stri
     ?? topLevel.find((info) => info.declaration?.file === firstFile)
     ?? topLevel[0];
   if (preferred && hasMain(preferred)) return preferred;
-  const other = topLevel.find(hasMain);
+  const other = topLevel.find((info) => info.declaration?.file === firstFile && hasMain(info));
   if (other) return other;
   const name = preferred?.name ?? firstFile.replace(/\.java$/, "");
   return `error: can't find main(String[]) method in class: ${name}\n\n`

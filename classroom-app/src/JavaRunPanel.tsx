@@ -19,6 +19,12 @@ function javaFiles(files: Record<string, string>) {
 
 const TYPE_DECLARATION = /\b(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/g;
 
+/* The code without its comments and the insides of its strings, so a class is
+   only "named" by code that uses it. "a day of the week" in a println named the
+   class in day.java and pulled that whole program into the run. */
+const NOT_CODE = /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+function codeOnly(source: string) { return source.replace(NOT_CODE, (text) => text.startsWith("/") ? " " : '""'); }
+
 /** What a run compiles: the open .java file first, then every other .java file
     whose class it names, and the ones those name in turn. A CS701 week is one
     project holding several separate programs, each with its own main. Compiling
@@ -29,10 +35,10 @@ export function runnableFiles(files: Record<string, string>, active?: string) {
   const all = javaFiles(files);
   const start = all.find((file) => file.name === active) ?? all[0];
   if (!start) return [];
-  const declared = all.map((file) => ({ file, types: [...file.source.matchAll(TYPE_DECLARATION)].map((match) => match[1]) }));
+  const declared = all.map((file) => ({ file, types: [...codeOnly(file.source).matchAll(TYPE_DECLARATION)].map((match) => match[1]) }));
   const chosen = [start];
   for (let index = 0; index < chosen.length; index++) {
-    const source = chosen[index].source;
+    const source = codeOnly(chosen[index].source);
     for (const { file, types } of declared) {
       if (chosen.includes(file)) continue;
       if (types.some((type) => new RegExp(`\\b${type.replace(/\$/g, "\\$")}\\b`).test(source))) chosen.push(file);
