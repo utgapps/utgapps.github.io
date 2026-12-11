@@ -13,7 +13,7 @@ window.UTG_CLASSROOMS = [
   {
     id: "ai102",
     courseId: "AI102",
-    className: "AI102 - AI Creative Studio"
+    className: "AI102 - The Game Master"
   },
   {
     id: "ccl",

@@ -67,7 +67,7 @@ export function classroomForId(classId: string) {
   // from here cannot sign in at all - StudentJoin rejects the login outright.
   const known: ClassroomDefinition[] = [
     { id: "ai101", courseId: "AI101", className: "AI101 - Talk to the Machine" },
-    { id: "ai102", courseId: "AI102", className: "AI102 - AI Creative Studio" },
+    { id: "ai102", courseId: "AI102", className: "AI102 - The Game Master" },
     { id: "ccl", courseId: "CCL", className: "CCL - Canadian Coding League" },
     { id: "wb601", courseId: "WB601", className: "WB601 - Web Development Level 1" },
     { id: "cs701", courseId: "CS701", className: "CS701 - AP Computer Science Prep Level 1", projectKind: "java" },

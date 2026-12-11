@@ -13,6 +13,9 @@ classroom-app/node_modules/
 ai101/test/node_modules/
 ai101/test/milestones.json
 ai101/test/package-lock.json
+ai102/test/node_modules/
+ai102/test/milestones.json
+ai102/test/package-lock.json
 classroom-app/*.tsbuildinfo
 classroom-worker/.dev.vars
 .wrangler/

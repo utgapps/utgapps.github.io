@@ -1,0 +1,680 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Week 1 slides &middot; AI102 &middot; UTG Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0d1b21;color:#1f2a37;font:16px/1.55 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;
+overflow:hidden}
+.deck{position:absolute;inset:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+padding:min(6vh,58px) min(6vw,72px) calc(min(6vh,58px) + 54px);background:#f4f8fb}
+.slide.on{display:flex}
+.slide.dark{background:#102127;color:#dcecef;justify-content:flex-start}
+.eyebrow{color:#01aefd;font-size:clamp(13px,1.5vw,19px);font-weight:800;letter-spacing:.09em;
+text-transform:uppercase;margin:0 0 .5em}
+.slide h1{font-size:clamp(38px,7vw,92px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.slide h2{font-size:clamp(28px,4.4vw,58px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.015em}
+.sub{color:#0a6299;font-size:clamp(19px,2.4vw,33px);font-weight:600;margin:.55em 0 0}
+.sub.mono{font-family:Consolas,"SF Mono",Menlo,monospace;font-weight:500;letter-spacing:-.01em}
+ul.pts{list-style:none;margin:clamp(20px,3.4vh,44px) 0 0;padding:0;display:grid;
+gap:clamp(10px,1.9vh,22px)}
+ul.pts li{position:relative;padding-left:1.5em;font-size:clamp(18px,2.3vw,32px);line-height:1.4}
+ul.pts li:before{content:"";position:absolute;left:0;top:.52em;width:.62em;height:.62em;
+border-radius:50%;background:#01aefd}
+.filebar{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;
+font-size:clamp(16px,2vw,27px);font-weight:700;color:#01aefd;margin:0 0 .6em}
+.where{color:#ffd166;font-size:clamp(14px,1.5vw,21px);font-weight:600;margin:0 0 .6em}
+.slide.line .code td:last-child{white-space:pre-wrap;overflow-wrap:anywhere}
+.filebar .part{color:#7f9aa4;font-weight:600;font-size:.72em}
+.code{font-family:Consolas,"SF Mono",Menlo,monospace;border-collapse:collapse;width:100%;
+font-size:clamp(11px,1.55vw,23px);line-height:1.42}
+.code td{padding:0;white-space:pre;vertical-align:top}
+.code .ln{width:3.4em;text-align:right;padding-right:1.1em;color:#6d8c97;user-select:none}
+.code .new td:last-child{color:#7fe0a0}
+.code .gone td:last-child{color:#f3928b;text-decoration:line-through}
+.code .gone .ln{color:#a8635e}
+.bar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;
+gap:12px;padding:0 18px;background:rgba(16,33,39,.9);color:#dcecef;
+font-size:13px;backdrop-filter:blur(6px)}
+.bar button{font:inherit;font-weight:600;color:#dcecef;background:#22424d;border:0;
+border-radius:6px;padding:7px 13px;cursor:pointer}
+.bar button:hover{background:#2d5361}
+.bar .count{font-variant-numeric:tabular-nums;letter-spacing:.03em;white-space:nowrap;flex:none}
+.bar .spacer{flex:1}
+.bar .hint{color:#8fa9b3}
+.dots{display:flex;gap:3px;flex:0 1 auto;min-width:0}
+.dots i{flex:0 1 7px;min-width:2px;height:7px;border-radius:4px;background:#3a5c68;cursor:pointer}
+@media (max-width:1100px){.bar .hint{display:none}}
+.dots i.on{background:#01aefd}
+.slide.line{overflow-y:auto}
+.slide.line .filebar{margin-bottom:.55em}
+.slide.line .code{font-size:clamp(13px,1.9vw,26px);margin:0 0 .7em}
+.code tr.ctx td{color:#aebfcb}
+.code tr.ctx .ln{color:#7c909d}
+.code tr.hi td:last-child{color:#7fe0a0;background:rgba(127,224,160,.14);
+box-shadow:-.5em 0 0 rgba(127,224,160,.14),4px 0 0 rgba(127,224,160,.14)}
+.code tr.hi .ln{color:#7fe0a0;background:rgba(127,224,160,.14);font-weight:700}
+.code tr.gone.hi td:last-child{color:#f3928b;background:rgba(243,146,139,.16);text-decoration:line-through}
+.code tr.gone.hi .ln{color:#f3928b;background:rgba(243,146,139,.16)}
+.linenote{color:#dcecef;font-size:clamp(16px,2vw,28px);line-height:1.45;margin:0;max-width:40ch}
+.slide.line.whole .code{font-size:clamp(11px,1.35vw,20px)}
+.slide.line.whole .linenote{color:#8fa9b3;font-size:clamp(14px,1.6vw,22px)}
+.slide.quiz{justify-content:flex-start;overflow-y:auto}
+.slide.quiz .eyebrow{color:#8a5cd0}
+.slide.quiz.answered .eyebrow{color:#0f8a4c}
+.opts{list-style:upper-alpha;margin:clamp(16px,3vh,34px) 0 0;padding-left:1.5em;
+display:grid;gap:clamp(9px,1.7vh,18px)}
+.opts li{font-size:clamp(17px,2.2vw,29px);line-height:1.35;padding-left:.3em}
+.slide.quiz.answered .opts li{color:#8a9aa5}
+.slide.quiz.answered .opts li.right{color:#0f8a4c;font-weight:800}
+.quiz-hint{color:#5b7178;font-size:clamp(14px,1.7vw,22px);margin-top:clamp(16px,3vh,30px)}
+.quiz-why{color:#0a6299;font-size:clamp(16px,2vw,27px);line-height:1.5;
+margin-top:clamp(16px,3vh,30px);max-width:46ch}
+.slide.checkpoint{justify-content:flex-start;overflow-y:auto}
+.cp-say{color:#0a6299;font-size:clamp(16px,2.1vw,27px);line-height:1.5;margin:.5em 0 1em;max-width:44ch}
+.cp-run{font:inherit;font-weight:800;color:#04222f;background:#ffd633;border:0;border-radius:8px;
+padding:12px 22px;cursor:pointer;font-size:clamp(15px,1.8vw,22px)}
+.cp-run:hover{background:#ffdf5c}
+.cp-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cp-zip{font:inherit;font-weight:700;color:#0a6299;background:#fff;border:2px solid #0a6299;border-radius:8px;
+padding:.45em 1em;font-size:clamp(14px,1.6vw,19px);cursor:pointer}
+.cp-zip:hover{background:#e8f4fb}
+.cp-out{margin-top:16px;width:100%}
+.cp-out iframe{width:100%;height:min(62vh,560px);border:1px solid #cbd9dd;border-radius:8px;background:#fff}
+.cp-console{margin-top:12px;border:1px solid #21414c;border-radius:8px;overflow:hidden;background:#0f1b21}
+.cp-console-head{padding:6px 12px;background:#16303a;color:#cfe3e8;font-size:13px;font-weight:700;
+letter-spacing:.03em}
+.cp-console-body{max-height:min(22vh,180px);overflow:auto;padding:8px 12px;
+font:13px/1.5 Consolas,"SF Mono",Menlo,monospace;color:#dcecef}
+.cp-console-body .cp-muted{color:#7f9aa4}
+.cp-row{white-space:pre-wrap;overflow-wrap:anywhere;padding:1px 0}
+.cp-row.error{color:#ff9d8e}.cp-row.warn{color:#f4c869}.cp-row.net{color:#8fb3bd}.cp-row.info{color:#9fd8ee}
+@media (max-width:640px){.bar .hint{display:none}}
+.slide.concept-vis{align-items:center;text-align:center;justify-content:center}
+.slide.concept-vis .sub{margin-top:.4em}
+.slide.both .pts{margin-top:2vh;gap:.9vh;text-align:left}
+.slide.both .pts li{font-size:clamp(16px,1.9vw,26px)}
+.slide.both svg{max-height:27vh}
+.slide.both .vis-cap{margin-top:.6em;font-size:clamp(15px,1.6vw,22px)}
+.vis{width:100%;max-width:min(780px,94%);margin:clamp(12px,2.6vh,26px) auto 0}
+.vis svg{width:100%;height:auto;display:block;overflow:visible}
+.vis-cap{color:#0a6299;text-align:center;font-size:clamp(16px,2.1vw,27px);font-weight:600;
+margin:clamp(8px,1.8vh,18px) auto 0;max-width:40ch}
+.vb-rect{fill:#132833;stroke:#33586a;stroke-width:2.5}
+.vb-txt{fill:#e6f2f6;font:700 30px Consolas,"SF Mono",Menlo,monospace;text-anchor:middle;dominant-baseline:central}
+.vb-in .vb-rect{fill:#20301b;stroke:#ffd633}
+.vb-hi{fill:rgba(1,174,253,.30);stroke:#01aefd;stroke-width:3}
+.vmachine{fill:#0f2c38;stroke:#01aefd;stroke-width:3}
+.vmlabel{fill:#7fd8ff;font:800 26px Rubik,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.vtile rect{fill:#16303a;stroke:#33586a;stroke-width:2.5}
+.vtile text{fill:#e6f2f6;font:700 23px Consolas,"SF Mono",Menlo,monospace;text-anchor:middle;dominant-baseline:central}
+.vt-in rect{stroke:#ffd633}
+.vt-out rect{fill:#16321f;stroke:#7fe0a0}
+.vt-cloud rect{fill:#0f2c38;stroke:#01aefd}
+.vplus{fill:#7fd8ff;font:800 42px Rubik,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.varrow{fill:#5b8aa0;font:800 30px Rubik,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.vswap-off{fill:#2a2030;stroke:#c98be0;stroke-width:3}
+.vswap-on{fill:#16321f;stroke:#7fe0a0;stroke-width:3}
+.vb-pick .vb-rect{fill:#16321f;stroke:#7fe0a0}
+.vt-btn rect{fill:#0f2c38;stroke:#01aefd}
+.vt-tag rect{fill:#0f2c38;stroke:#01aefd}
+.vt-tag text{fill:#7fd8ff}
+.vt-no rect{fill:#1a2730;stroke:#7c909d}
+.vt-no text{fill:#aebfcb}
+</style>
+<script>window.UTG_GUARD="../../";window.UTG_TOOL="ai102";document.write('<script src="../../class-codes.js?t='+Date.now()+'"><\/script>');</script>
+<script src="../../guard.js"></script>
+<div class="deck"><section class="slide"><p class="eyebrow">Week 1</p><h1>The world is data</h1></section><section class="slide"><h2>The Lamp on Gull Rock</h2><p class="sub">15 weeks, one game</p><ul class="pts"><li>You are building a text adventure</li><li>You can type anything, in your own words</li><li>An AI tells the story</li><li>But the AI is not in charge. You are.</li></ul></section><section class="slide concept-vis both"><h2>The AI tells the story</h2><p class="sub">Your code decides what is true</p><ul class="pts"><li>It is good with words</li><li>It is very bad at keeping track of what is true</li><li>So your code keeps track, and the AI only talks</li></ul><div class="vis"><style>@keyframes v1k{0%{opacity:0}12%{opacity:.85}26%{opacity:0}100%{opacity:0}}.v1-h0{opacity:0;animation:v1k 2.5s ease-in-out infinite;animation-delay:0.00s}.v1-h1{opacity:0;animation:v1k 2.5s ease-in-out infinite;animation-delay:0.85s}.v1-h2{opacity:0;animation:v1k 2.5s ease-in-out infinite;animation-delay:1.70s}</style><svg viewBox="0 0 680 210" role="img" aria-label="Your code decides what happened. Then the AI tells it as a story."><g class="vtile "><rect x="74" y="73" width="148" height="64" rx="10"/><text x="148" y="105">you type</text></g><g class="vtile "><rect x="236" y="73" width="208" height="64" rx="10"/><text x="340" y="105">code decides</text></g><g class="vtile "><rect x="458" y="73" width="148" height="64" rx="10"/><text x="532" y="105">AI tells</text></g><rect class="v1-h0 vb-hi" x="74" y="67" width="148" height="76" rx="12"/><rect class="v1-h1 vb-hi" x="236" y="67" width="208" height="76" rx="12"/><rect class="v1-h2 vb-hi" x="458" y="67" width="148" height="76" rx="12"/></svg></div><p class="vis-cap">Your code decides what happened. Then the AI tells it as a story.</p></section><section class="slide"><h2>Two files come ready-made</h2><ul class="pts"><li>+ File: style.css, then paste it in</li><li>+ File: world.js, then paste it in</li><li>Both are on the week 1 page, with a Copy button</li><li>Everything else this term, you type</li></ul></section><section class="slide"><h2>Read the world</h2><p class="sub mono">Open world.js and race</p><ul class="pts"><li>Where does the game start?</li><li>What is north of the cliff?</li><li>Who sells oil, and for how much?</li><li>What is the crab guarding?</li></ul></section><section class="slide"><h2>Build the page</h2><ul class="pts"><li>The top of the page</li><li>A box for the story</li><li>A box to type in</li></ul></section><section class="slide concept-vis"><p class="eyebrow">HTML</p><h2>Reminder: a tag</h2><p class="sub mono">&lt;h1&gt;Gull Rock&lt;/h1&gt;</p><div class="vis"><style>@keyframes v2o{0%{transform:translateX(0)}50%{transform:translateX(11px)}100%{transform:translateX(0)}}@keyframes v2c{0%{transform:translateX(0)}50%{transform:translateX(-11px)}100%{transform:translateX(0)}}.v2-o{animation:v2o 2.2s ease-in-out infinite}.v2-c{animation:v2c 2.2s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="A tag opens, holds something, and closes."><g class="v2-o"><g class="vtile vt-tag"><rect x="83" y="73" width="130" height="64" rx="10"/><text x="148" y="105">&lt;h1&gt;</text></g></g><g class="vtile "><rect x="225" y="73" width="230" height="64" rx="10"/><text x="340" y="105">Gull Rock</text></g><g class="v2-c"><g class="vtile vt-tag"><rect x="467" y="73" width="130" height="64" rx="10"/><text x="532" y="105">&lt;/h1&gt;</text></g></g></svg></div><p class="vis-cap">A tag opens, holds something, and closes.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 1</span></p><p class="where">This goes at the first thing in index.html</p><table class="code"><tr class="hi"><td class="ln">1</td><td>&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;</td></tr></table><p class="linenote">Loads the ready-made styles. CSS is done for you in this course.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 2</span></p><p class="where">This goes at the end of index.html</p><table class="code"><tr class="hi"><td class="ln">2</td><td>&lt;main class=&quot;app&quot;&gt;</td></tr></table><p class="linenote">Opens the box that holds your whole game.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 3</span></p><table class="code"><tr class="ctx"><td class="ln">2</td><td>&lt;main class=&quot;app&quot;&gt;</td></tr><tr class="hi"><td class="ln">3</td><td>  &lt;header class=&quot;top&quot;&gt;</td></tr></table><p class="linenote">Opens the strip across the top.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 4</span></p><table class="code"><tr class="ctx"><td class="ln">2</td><td>&lt;main class=&quot;app&quot;&gt;</td></tr><tr class="ctx"><td class="ln">3</td><td>  &lt;header class=&quot;top&quot;&gt;</td></tr><tr class="hi"><td class="ln">4</td><td>    &lt;h1&gt;The Lamp on Gull Rock&lt;/h1&gt;</td></tr></table><p class="linenote">The name of the game.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 5</span></p><table class="code"><tr class="ctx"><td class="ln">2</td><td>&lt;main class=&quot;app&quot;&gt;</td></tr><tr class="ctx"><td class="ln">3</td><td>  &lt;header class=&quot;top&quot;&gt;</td></tr><tr class="ctx"><td class="ln">4</td><td>    &lt;h1&gt;The Lamp on Gull Rock&lt;/h1&gt;</td></tr><tr class="hi"><td class="ln">5</td><td>    &lt;p class=&quot;tag&quot;&gt;The AI tells the story. My code decides what is true.&lt;/p&gt;</td></tr></table><p class="linenote">Remember this sentence. It is the rule for the whole course.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">lines 6 to 7</span></p><table class="code"><tr class="ctx"><td class="ln">2</td><td>&lt;main class=&quot;app&quot;&gt;</td></tr><tr class="ctx"><td class="ln">3</td><td>  &lt;header class=&quot;top&quot;&gt;</td></tr><tr class="ctx"><td class="ln">4</td><td>    &lt;h1&gt;The Lamp on Gull Rock&lt;/h1&gt;</td></tr><tr class="ctx"><td class="ln">5</td><td>    &lt;p class=&quot;tag&quot;&gt;The AI tells the story. My code decides what is true.&lt;/p&gt;</td></tr><tr class="hi"><td class="ln">6</td><td>  &lt;/header&gt;</td></tr><tr class="hi"><td class="ln">7</td><td>  &lt;div class=&quot;layout&quot;&gt;</td></tr></table><p class="linenote">Opens a box that will hold two columns: the story, and the truth.</p></section><section class="slide dark line whole"><p class="filebar">All together in index.html</p><table class="code"><tr class="new"><td class="ln">2</td><td>&lt;main class=&quot;app&quot;&gt;</td></tr><tr class="new"><td class="ln">3</td><td>  &lt;header class=&quot;top&quot;&gt;</td></tr><tr class="new"><td class="ln">4</td><td>    &lt;h1&gt;The Lamp on Gull Rock&lt;/h1&gt;</td></tr><tr class="new"><td class="ln">5</td><td>    &lt;p class=&quot;tag&quot;&gt;The AI tells the story. My code decides what is true.&lt;/p&gt;</td></tr><tr class="new"><td class="ln">6</td><td>  &lt;/header&gt;</td></tr><tr class="new"><td class="ln">7</td><td>  &lt;div class=&quot;layout&quot;&gt;</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 8</span></p><p class="where">This goes at the end of index.html</p><table class="code"><tr class="hi"><td class="ln">8</td><td>    &lt;section class=&quot;play&quot;&gt;</td></tr></table><p class="linenote">Opens the left column, where you play.</p></section><section class="slide concept-vis"><p class="eyebrow">HTML</p><h2>Reminder: an id</h2><p class="sub mono">id=&quot;story&quot;</p><div class="vis"><style>@keyframes v3k{0%{transform:translateY(0)}50%{transform:translateY(-9px)}100%{transform:translateY(0)}}.v3-pt{animation:v3k 1.5s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="An id is a name tag, so your code can find that one thing."><g class="vb "><rect class="vb-rect" x="192" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="236" y="105">h1</text></g><g class="vb vb-pick"><rect class="vb-rect" x="296" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="340" y="105" style="font-size:23px">#story</text></g><g class="vb "><rect class="vb-rect" x="400" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="444" y="105">form</text></g><g class="v3-pt"><text class="vmlabel" x="340" y="34" style="font-size:22px">id</text><text class="varrow" x="340" y="60" style="font-size:34px">&#8595;</text></g></svg></div><p class="vis-cap">An id is a name tag, so your code can find that one thing.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 9</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>    &lt;section class=&quot;play&quot;&gt;</td></tr><tr class="hi"><td class="ln">9</td><td>      &lt;div id=&quot;story&quot; class=&quot;story&quot;&gt;&lt;/div&gt;</td></tr></table><p class="linenote">An empty box. Every line of the story lands in here.</p></section><section class="slide dark line whole"><p class="filebar">All together in index.html</p><table class="code"><tr class="new"><td class="ln">8</td><td>    &lt;section class=&quot;play&quot;&gt;</td></tr><tr class="new"><td class="ln">9</td><td>      &lt;div id=&quot;story&quot; class=&quot;story&quot;&gt;&lt;/div&gt;</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 10</span></p><p class="where">This goes at the end of index.html</p><table class="code"><tr class="hi"><td class="ln">10</td><td>      &lt;form id=&quot;composer&quot; class=&quot;composer&quot;&gt;</td></tr></table><p class="linenote">Opens a form, so pressing Enter works as well as clicking.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 11</span></p><table class="code"><tr class="ctx"><td class="ln">10</td><td>      &lt;form id=&quot;composer&quot; class=&quot;composer&quot;&gt;</td></tr><tr class="hi"><td class="ln">11</td><td>        &lt;input id=&quot;prompt&quot; placeholder=&quot;What do you do?&quot; autocomplete=&quot;off&quot;&gt;</td></tr></table><p class="linenote">The box you type your move into.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 12</span></p><table class="code"><tr class="ctx"><td class="ln">10</td><td>      &lt;form id=&quot;composer&quot; class=&quot;composer&quot;&gt;</td></tr><tr class="ctx"><td class="ln">11</td><td>        &lt;input id=&quot;prompt&quot; placeholder=&quot;What do you do?&quot; autocomplete=&quot;off&quot;&gt;</td></tr><tr class="hi"><td class="ln">12</td><td>        &lt;button id=&quot;send&quot; type=&quot;submit&quot;&gt;Go&lt;/button&gt;</td></tr></table><p class="linenote">The button that sends your move.</p></section><section class="slide dark line whole"><p class="filebar">All together in index.html</p><table class="code"><tr class="new"><td class="ln">10</td><td>      &lt;form id=&quot;composer&quot; class=&quot;composer&quot;&gt;</td></tr><tr class="new"><td class="ln">11</td><td>        &lt;input id=&quot;prompt&quot; placeholder=&quot;What do you do?&quot; autocomplete=&quot;off&quot;&gt;</td></tr><tr class="new"><td class="ln">12</td><td>        &lt;button id=&quot;send&quot; type=&quot;submit&quot;&gt;Go&lt;/button&gt;</td></tr><tr class="new"><td class="ln">13</td><td>      &lt;/form&gt;</td></tr><tr class="new"><td class="ln">14</td><td>    &lt;/section&gt;</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">lines 15 to 16</span></p><p class="where">This goes at the end of index.html</p><table class="code"><tr class="hi"><td class="ln">15</td><td>  &lt;/div&gt;</td></tr><tr class="hi"><td class="ln">16</td><td>&lt;/main&gt;</td></tr></table><p class="linenote">Closes the column box, then the whole game.</p></section><section class="slide"><h2>Load the world first</h2><ul class="pts"><li>script.js reads the world</li><li>So the world has to be there already</li></ul></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 17</span></p><p class="where">This goes at the end of index.html</p><table class="code"><tr class="hi"><td class="ln">17</td><td>&lt;script src=&quot;world.js&quot;&gt;&lt;/script&gt;</td></tr></table><p class="linenote">Loads the world first...</p></section><section class="slide dark line"><p class="filebar">Type this into index.html <span class="part">line 18</span></p><table class="code"><tr class="ctx"><td class="ln">17</td><td>&lt;script src=&quot;world.js&quot;&gt;&lt;/script&gt;</td></tr><tr class="hi"><td class="ln">18</td><td>&lt;script src=&quot;script.js&quot;&gt;&lt;/script&gt;</td></tr></table><p class="linenote">...then your code, which reads it. Swap these two and nothing works.</p></section><section class="slide dark line whole"><p class="filebar">All together in index.html</p><table class="code"><tr class="new"><td class="ln">17</td><td>&lt;script src=&quot;world.js&quot;&gt;&lt;/script&gt;</td></tr><tr class="new"><td class="ln">18</td><td>&lt;script src=&quot;script.js&quot;&gt;&lt;/script&gt;</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide quiz"><p class="eyebrow">Quick check</p><h2>Why does world.js have to load before script.js?</h2><ol class="opts"><li class="">Because it is shorter</li><li class="">Because w comes after s</li><li class="">Because script.js reads the world</li><li class="">It does not matter</li></ol><p class="quiz-hint">Pick one &mdash; the answer is on the next slide.</p></section><section class="slide quiz answered"><p class="eyebrow">Answer</p><h2>Why does world.js have to load before script.js?</h2><ol class="opts"><li class="">Because it is shorter</li><li class="">Because w comes after s</li><li class="right">Because script.js reads the world</li><li class="">It does not matter</li></ol><p class="quiz-why">script.js looks inside WORLD. If it has not loaded yet, there is nothing to look inside.</p></section><section class="slide"><h2>Now make script.js</h2><ul class="pts"><li>+ File: script.js</li><li>Four small pieces, and the beach appears</li></ul></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Reminder: calling a function</h2><p class="sub mono">console.log(&#x27;hello&#x27;);</p><div class="vis"><style>@keyframes v4i{0%{transform:translateX(0);opacity:0}9%{opacity:1}40%{transform:translateX(158px);opacity:1}48%{transform:translateX(178px);opacity:0}100%{opacity:0}}.v4-in{animation:v4i 3.6s ease-in-out infinite}@keyframes v4o{0%{transform:translateX(-158px);opacity:0}52%{transform:translateX(-158px);opacity:0}62%{transform:translateX(0);opacity:1}92%{transform:translateX(0);opacity:1}100%{transform:translateX(-158px);opacity:0}}.v4-out{animation:v4o 3.6s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="Its name, then round brackets. What it needs goes inside."><rect class="vmachine" x="245" y="57" width="190" height="96" rx="16"/><text class="vmlabel" x="340" y="105">console.log</text><g class="v4-in"><g class="vtile vt-in"><rect x="87" y="78" width="92" height="54" rx="10"/><text x="133" y="105" style="font-size:20px">&#x27;hello&#x27;</text></g></g><g class="v4-out"><g class="vtile vt-out"><rect x="501" y="78" width="92" height="54" rx="10"/><text x="547" y="105" style="font-size:20px">printed</text></g></g></svg></div><p class="vis-cap">Its name, then round brackets. What it needs goes inside.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Reminder: the dot</h2><p class="sub mono">WORLD.places</p><div class="vis"><style>@keyframes v5k{0%{opacity:0}12%{opacity:.85}26%{opacity:0}100%{opacity:0}}.v5-h0{opacity:0;animation:v5k 2.5s ease-in-out infinite;animation-delay:0.00s}.v5-h1{opacity:0;animation:v5k 2.5s ease-in-out infinite;animation-delay:0.85s}.v5-h2{opacity:0;animation:v5k 2.5s ease-in-out infinite;animation-delay:1.70s}</style><svg viewBox="0 0 680 210" role="img" aria-label="A dot goes inside, and fetches what has that name."><g class="vtile "><rect x="173" y="73" width="103" height="64" rx="10"/><text x="224" y="105">WORLD</text></g><g class="vtile "><rect x="290" y="73" width="84" height="64" rx="10"/><text x="332" y="105">.</text></g><g class="vtile "><rect x="388" y="73" width="118" height="64" rx="10"/><text x="447" y="105">places</text></g><rect class="v5-h0 vb-hi" x="173" y="67" width="103" height="76" rx="12"/><rect class="v5-h1 vb-hi" x="290" y="67" width="84" height="76" rx="12"/><rect class="v5-h2 vb-hi" x="388" y="67" width="118" height="76" rx="12"/></svg></div><p class="vis-cap">A dot goes inside, and fetches what has that name.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Object.keys( )</h2><p class="sub mono">Object.keys({ cave: 1, cliff: 2 })  gives  [&#x27;cave&#x27;, &#x27;cliff&#x27;]</p><div class="vis"><style>@keyframes v6i{0%{transform:translateX(0);opacity:0}9%{opacity:1}40%{transform:translateX(158px);opacity:1}48%{transform:translateX(178px);opacity:0}100%{opacity:0}}.v6-in{animation:v6i 3.6s ease-in-out infinite}@keyframes v6o{0%{transform:translateX(-158px);opacity:0}52%{transform:translateX(-158px);opacity:0}62%{transform:translateX(0);opacity:1}92%{transform:translateX(0);opacity:1}100%{transform:translateX(-158px);opacity:0}}.v6-out{animation:v6o 3.6s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="It gives you a list of every label in an object."><rect class="vmachine" x="245" y="57" width="190" height="96" rx="16"/><text class="vmlabel" x="340" y="105">Object.keys</text><g class="v6-in"><g class="vtile vt-in"><rect x="87" y="78" width="92" height="54" rx="10"/><text x="133" y="105" style="font-size:14px">{ places }</text></g></g><g class="v6-out"><g class="vtile vt-out"><rect x="501" y="78" width="92" height="54" rx="10"/><text x="547" y="105" style="font-size:18px">[&#x27;cave&#x27;]</text></g></g></svg></div><p class="vis-cap">It gives you a list of every label in an object.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">lines 1 to 2</span></p><p class="where">This goes at the first thing in script.js</p><table class="code"><tr class="hi"><td class="ln">1</td><td>// Week 1: is the world loaded?</td></tr><tr class="hi"><td class="ln">2</td><td>console.log(&#x27;Places in my world:&#x27;, Object.keys(WORLD.places).length);</td></tr></table><p class="linenote">Counts the places in world.js and prints the number in the Console. You want to see 7.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Reminder: const</h2><p class="sub mono">const first = &#x27;beach&#x27;;</p><div class="vis"><style>@keyframes v7k{0%{transform:translateY(-92px);opacity:0}18%{opacity:1}44%{transform:translateY(6px);opacity:1}54%{transform:translateY(0)}86%{transform:translateY(0);opacity:1}94%{opacity:0}100%{transform:translateY(-92px);opacity:0}}.v7-v{animation:v7k 3.2s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="A label for something, so you can use it again."><text class="vmlabel" x="340" y="66" style="font-size:24px">const first</text><rect class="vmachine" x="230" y="106" width="220" height="90" rx="14"/><g class="v7-v"><g class="vtile vt-in"><rect x="275" y="125" width="130" height="52" rx="10"/><text x="340" y="151">beach</text></g></g></svg></div><p class="vis-cap">A label for something, so you can use it again.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Reminder: getElementById</h2><p class="sub mono">document.getElementById(&#x27;story&#x27;)</p><div class="vis"><style>@keyframes v8k{0%{transform:translateY(0)}50%{transform:translateY(-9px)}100%{transform:translateY(0)}}.v8-pt{animation:v8k 1.5s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="Finds one thing on the page by its id."><g class="vb "><rect class="vb-rect" x="192" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="236" y="105">h1</text></g><g class="vb vb-pick"><rect class="vb-rect" x="296" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="340" y="105" style="font-size:23px">#story</text></g><g class="vb "><rect class="vb-rect" x="400" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="444" y="105">form</text></g><g class="v8-pt"><text class="vmlabel" x="340" y="34" style="font-size:22px">#story</text><text class="varrow" x="340" y="60" style="font-size:34px">&#8595;</text></g></svg></div><p class="vis-cap">Finds one thing on the page by its id.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">lines 4 to 5</span></p><p class="where">This goes at the end of script.js</p><table class="code"><tr class="ctx"><td class="ln">3</td><td>&nbsp;</td></tr><tr class="hi"><td class="ln">4</td><td>// Week 1: find the boxes we named in index.html.</td></tr><tr class="hi"><td class="ln">5</td><td>const storyBox = document.getElementById(&#x27;story&#x27;);</td></tr></table><p class="linenote">Finds the story box by its id.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 6</span></p><table class="code"><tr class="ctx"><td class="ln">3</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">4</td><td>// Week 1: find the boxes we named in index.html.</td></tr><tr class="ctx"><td class="ln">5</td><td>const storyBox = document.getElementById(&#x27;story&#x27;);</td></tr><tr class="hi"><td class="ln">6</td><td>const composer = document.getElementById(&#x27;composer&#x27;);</td></tr></table><p class="linenote">Finds the form.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 7</span></p><table class="code"><tr class="ctx"><td class="ln">3</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">4</td><td>// Week 1: find the boxes we named in index.html.</td></tr><tr class="ctx"><td class="ln">5</td><td>const storyBox = document.getElementById(&#x27;story&#x27;);</td></tr><tr class="ctx"><td class="ln">6</td><td>const composer = document.getElementById(&#x27;composer&#x27;);</td></tr><tr class="hi"><td class="ln">7</td><td>const promptBox = document.getElementById(&#x27;prompt&#x27;);</td></tr></table><p class="linenote">Finds the box you type into.</p></section><section class="slide dark line whole"><p class="filebar">All together in script.js</p><table class="code"><tr class="new"><td class="ln">3</td><td>&nbsp;</td></tr><tr class="new"><td class="ln">4</td><td>// Week 1: find the boxes we named in index.html.</td></tr><tr class="new"><td class="ln">5</td><td>const storyBox = document.getElementById(&#x27;story&#x27;);</td></tr><tr class="new"><td class="ln">6</td><td>const composer = document.getElementById(&#x27;composer&#x27;);</td></tr><tr class="new"><td class="ln">7</td><td>const promptBox = document.getElementById(&#x27;prompt&#x27;);</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Reminder: writing a function</h2><p class="sub mono">function addLine(who, text) { ... }</p><div class="vis"><style>@keyframes v9i{0%{transform:translateX(0);opacity:0}9%{opacity:1}40%{transform:translateX(158px);opacity:1}48%{transform:translateX(178px);opacity:0}100%{opacity:0}}.v9-in{animation:v9i 3.6s ease-in-out infinite}@keyframes v9o{0%{transform:translateX(-158px);opacity:0}52%{transform:translateX(-158px);opacity:0}62%{transform:translateX(0);opacity:1}92%{transform:translateX(0);opacity:1}100%{transform:translateX(-158px);opacity:0}}.v9-out{animation:v9o 3.6s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="Instructions with a name. Nothing runs until somebody calls it."><rect class="vmachine" x="245" y="57" width="190" height="96" rx="16"/><text class="vmlabel" x="340" y="105">function</text><g class="v9-in"><g class="vtile vt-in"><rect x="87" y="78" width="92" height="54" rx="10"/><text x="133" y="105">input</text></g></g><g class="v9-out"><g class="vtile vt-out"><rect x="501" y="78" width="92" height="54" rx="10"/><text x="547" y="105">result</text></g></g></svg></div><p class="vis-cap">Instructions with a name. Nothing runs until somebody calls it.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">lines 9 to 10</span></p><p class="where">This goes at the end of script.js</p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="hi"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="hi"><td class="ln">10</td><td>function addLine(who, text) {</td></tr></table><p class="linenote">A function: hand it a style and some words, and it puts them on the page.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 11</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="ctx"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="hi"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr></table><p class="linenote">Makes a new, empty paragraph.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 12</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="ctx"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="ctx"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr><tr class="hi"><td class="ln">12</td><td>  line.className = &#x27;line &#x27; + who;</td></tr></table><p class="linenote">Gives it a class like &quot;line story&quot;, so the styles know how to draw it.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 13</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="ctx"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="ctx"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr><tr class="ctx"><td class="ln">12</td><td>  line.className = &#x27;line &#x27; + who;</td></tr><tr class="hi"><td class="ln">13</td><td>  line.textContent = text;</td></tr></table><p class="linenote">Puts the words inside it.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 14</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="ctx"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="ctx"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr><tr class="ctx"><td class="ln">12</td><td>  line.className = &#x27;line &#x27; + who;</td></tr><tr class="ctx"><td class="ln">13</td><td>  line.textContent = text;</td></tr><tr class="hi"><td class="ln">14</td><td>  storyBox.appendChild(line);</td></tr></table><p class="linenote">Drops it at the end of the story.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 15</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="ctx"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="ctx"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr><tr class="ctx"><td class="ln">12</td><td>  line.className = &#x27;line &#x27; + who;</td></tr><tr class="ctx"><td class="ln">13</td><td>  line.textContent = text;</td></tr><tr class="ctx"><td class="ln">14</td><td>  storyBox.appendChild(line);</td></tr><tr class="hi"><td class="ln">15</td><td>  storyBox.scrollTop = storyBox.scrollHeight;</td></tr></table><p class="linenote">Scrolls to the bottom, so you always see the newest line.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Reminder: return</h2><p class="sub mono">return line;</p><div class="vis"><style>@keyframes v10i{0%{transform:translateX(0);opacity:0}9%{opacity:1}40%{transform:translateX(158px);opacity:1}48%{transform:translateX(178px);opacity:0}100%{opacity:0}}.v10-in{animation:v10i 3.6s ease-in-out infinite}@keyframes v10o{0%{transform:translateX(-158px);opacity:0}52%{transform:translateX(-158px);opacity:0}62%{transform:translateX(0);opacity:1}92%{transform:translateX(0);opacity:1}100%{transform:translateX(-158px);opacity:0}}.v10-out{animation:v10o 3.6s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="return hands an answer back, and the function stops."><rect class="vmachine" x="245" y="57" width="190" height="96" rx="16"/><text class="vmlabel" x="340" y="105">return</text><g class="v10-in"><g class="vtile vt-in"><rect x="87" y="78" width="92" height="54" rx="10"/><text x="133" y="105">work</text></g></g><g class="v10-out"><g class="vtile vt-out"><rect x="501" y="78" width="92" height="54" rx="10"/><text x="547" y="105">answer</text></g></g></svg></div><p class="vis-cap">return hands an answer back, and the function stops.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 16</span></p><table class="code"><tr class="ctx"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="ctx"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="ctx"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr><tr class="ctx"><td class="ln">12</td><td>  line.className = &#x27;line &#x27; + who;</td></tr><tr class="ctx"><td class="ln">13</td><td>  line.textContent = text;</td></tr><tr class="ctx"><td class="ln">14</td><td>  storyBox.appendChild(line);</td></tr><tr class="ctx"><td class="ln">15</td><td>  storyBox.scrollTop = storyBox.scrollHeight;</td></tr><tr class="hi"><td class="ln">16</td><td>  return line;</td></tr></table><p class="linenote">Hands the new line back, in case somebody wants to remove it later.</p></section><section class="slide dark line whole"><p class="filebar">All together in script.js</p><table class="code"><tr class="new"><td class="ln">8</td><td>&nbsp;</td></tr><tr class="new"><td class="ln">9</td><td>// Put one line into the story. &#x27;who&#x27; picks how it looks.</td></tr><tr class="new"><td class="ln">10</td><td>function addLine(who, text) {</td></tr><tr class="new"><td class="ln">11</td><td>  const line = document.createElement(&#x27;p&#x27;);</td></tr><tr class="new"><td class="ln">12</td><td>  line.className = &#x27;line &#x27; + who;</td></tr><tr class="new"><td class="ln">13</td><td>  line.textContent = text;</td></tr><tr class="new"><td class="ln">14</td><td>  storyBox.appendChild(line);</td></tr><tr class="new"><td class="ln">15</td><td>  storyBox.scrollTop = storyBox.scrollHeight;</td></tr><tr class="new"><td class="ln">16</td><td>  return line;</td></tr><tr class="new"><td class="ln">17</td><td>}</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide concept-vis"><p class="eyebrow">JavaScript</p><h2>Square brackets: look something up</h2><p class="sub mono">WORLD.places[game.place]</p><div class="vis"><style>@keyframes v11k{0%{transform:translateY(0)}50%{transform:translateY(-9px)}100%{transform:translateY(0)}}.v11-pt{animation:v11k 1.5s ease-in-out infinite}</style><svg viewBox="0 0 680 210" role="img" aria-label="Square brackets look something up, using what is in a variable."><g class="vb "><rect class="vb-rect" x="192" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="236" y="105" style="font-size:27px">beach</text></g><g class="vb vb-pick"><rect class="vb-rect" x="296" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="340" y="105">cave</text></g><g class="vb "><rect class="vb-rect" x="400" y="73" width="88" height="64" rx="13"/><text class="vb-txt" x="444" y="105" style="font-size:27px">cliff</text></g><g class="v11-pt"><text class="vmlabel" x="340" y="34" style="font-size:22px">[&#x27;cave&#x27;]</text><text class="varrow" x="340" y="60" style="font-size:34px">&#8595;</text></g></svg></div><p class="vis-cap">Square brackets look something up, using what is in a variable.</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">lines 19 to 20</span></p><p class="where">This goes at the end of script.js</p><table class="code"><tr class="ctx"><td class="ln">18</td><td>&nbsp;</td></tr><tr class="hi"><td class="ln">19</td><td>// The opening scene.</td></tr><tr class="hi"><td class="ln">20</td><td>const first = WORLD.places[WORLD.start];</td></tr></table><p class="linenote">Looks up the place you start in. WORLD.start is &#x27;beach&#x27;, so this is WORLD.places[&#x27;beach&#x27;].</p></section><section class="slide dark line"><p class="filebar">Type this into script.js <span class="part">line 21</span></p><table class="code"><tr class="ctx"><td class="ln">18</td><td>&nbsp;</td></tr><tr class="ctx"><td class="ln">19</td><td>// The opening scene.</td></tr><tr class="ctx"><td class="ln">20</td><td>const first = WORLD.places[WORLD.start];</td></tr><tr class="hi"><td class="ln">21</td><td>addLine(&#x27;story&#x27;, first.name + &#x27;. &#x27; + first.about);</td></tr></table><p class="linenote">Shows that place&#x27;s name and description.</p></section><section class="slide dark line whole"><p class="filebar">All together in script.js</p><table class="code"><tr class="new"><td class="ln">18</td><td>&nbsp;</td></tr><tr class="new"><td class="ln">19</td><td>// The opening scene.</td></tr><tr class="new"><td class="ln">20</td><td>const first = WORLD.places[WORLD.start];</td></tr><tr class="new"><td class="ln">21</td><td>addLine(&#x27;story&#x27;, first.name + &#x27;. &#x27; + first.about);</td></tr></table><p class="linenote">That is the whole piece. Check yours looks the same before moving on.</p></section><section class="slide quiz"><p class="eyebrow">Quick check</p><h2>What does WORLD.places[&#x27;cave&#x27;] give you?</h2><ol class="opts"><li class="">Everything the game knows about the cave</li><li class="">The word &#x27;cave&#x27;</li><li class="">A list of every place</li><li class="">The number 7</li></ol><p class="quiz-hint">Pick one &mdash; the answer is on the next slide.</p></section><section class="slide quiz answered"><p class="eyebrow">Answer</p><h2>What does WORLD.places[&#x27;cave&#x27;] give you?</h2><ol class="opts"><li class="right">Everything the game knows about the cave</li><li class="">The word &#x27;cave&#x27;</li><li class="">A list of every place</li><li class="">The number 7</li></ol><p class="quiz-why">Square brackets look something up by its label.</p></section><section class="slide quiz"><p class="eyebrow">Quick check</p><h2>You want the game to start in the cave. What do you change?</h2><ol class="opts"><li class="">The addLine function</li><li class="">index.html</li><li class="">You need a new file</li><li class="">One word in world.js</li></ol><p class="quiz-hint">Pick one &mdash; the answer is on the next slide.</p></section><section class="slide quiz answered"><p class="eyebrow">Answer</p><h2>You want the game to start in the cave. What do you change?</h2><ol class="opts"><li class="">The addLine function</li><li class="">index.html</li><li class="">You need a new file</li><li class="right">One word in world.js</li></ol><p class="quiz-why">Where you start is data: start: &#x27;beach&#x27;. Change the data, and the code follows.</p></section><section class="slide quiz"><p class="eyebrow">Quick check</p><h2>In this game, who decides how many coins you have?</h2><ol class="opts"><li class="">The AI</li><li class="">The player</li><li class="">The browser</li><li class="">Your code</li></ol><p class="quiz-hint">Pick one &mdash; the answer is on the next slide.</p></section><section class="slide quiz answered"><p class="eyebrow">Answer</p><h2>In this game, who decides how many coins you have?</h2><ol class="opts"><li class="">The AI</li><li class="">The player</li><li class="">The browser</li><li class="right">Your code</li></ol><p class="quiz-why">The AI only tells the story. Your code decides what is true.</p></section><section class="slide checkpoint"><p class="eyebrow">Checkpoint &middot; run it</p><h2>Checkpoint: you are on the beach</h2><p class="cp-say">Press Run. You should see the title, and a story box that says &#x27;Pebble Beach. Grey pebbles and cold surf...&#x27;. The Console should say: Places in my world: 7. Pressing Go does nothing yet.</p><div class="cp-actions"><button class="cp-run" data-cp="cp1">&#9654; Show the output</button><button class="cp-zip" data-cp="cp1" data-name="ai102-week-01">&#8595; Download the files</button></div><div class="cp-out" id="out-cp1"></div><script type="text/plain" id="src-cp1"><script>(function () {
+  if (window.parent === window) return;            // only when embedded in the deck
+  function say(level, parts) {
+    try {
+      var text = Array.prototype.map.call(parts, function (a) {
+        if (a instanceof Error) return a.message;
+        if (a && typeof a === 'object') { try { return JSON.stringify(a); } catch (e) { return String(a); } }
+        return String(a);
+      }).join(' ');
+      window.parent.postMessage({ utg: 'cp-log', level: level, text: text }, '*');
+    } catch (e) {}
+  }
+  ['log', 'info', 'warn', 'error'].forEach(function (name) {
+    var orig = console[name];
+    console[name] = function () { say(name, arguments); if (orig) orig.apply(console, arguments); };
+  });
+  window.addEventListener('error', function (e) {
+    say('error', [e.message + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : '')]);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason; say('error', ['Uncaught (in promise) ' + (r && r.message ? r.message : r)]);
+  });
+  var f = window.fetch;
+  if (f) window.fetch = function () {
+    var url = (arguments[0] && arguments[0].url) || arguments[0];
+    say('net', ['\u2192 ' + url]);
+    return f.apply(this, arguments).then(function (res) {
+      say(res.ok ? 'net' : 'error', [(res.ok ? '\u2190 ' : '\u2717 ') + res.status + ' ' + url]);
+      return res;
+    }, function (err) {
+      say('error', ['\u2717 could not reach ' + url + ' \u2014 ' + (err && err.message || err)]);
+      throw err;
+    });
+  };
+})();<\/script>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #e8eef4;
+  color: #1f2a37;
+}
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.top h1 { margin: 0 0 4px; font-size: 26px; }
+.tag { margin: 0 0 12px; color: #6b7787; font-size: 14px; }
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+#story {
+  height: 380px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #fdfcf8;
+  border: 1px solid #d8dfe7;
+  border-radius: 8px;
+}
+.line { margin: 0 0 10px; line-height: 1.55; white-space: pre-wrap; }
+.line.you { color: #0a6299; font-weight: bold; }
+.line.you::before { content: "> "; }
+.line.story { font-family: Georgia, serif; font-size: 16px; }
+.line.fact {
+  padding: 3px 8px;
+  border-left: 3px solid #9aa8b6;
+  color: #55606c;
+  font-size: 12px;
+}
+.line.referee {
+  padding: 6px 9px;
+  background: #fdeeee;
+  color: #9b2c2c;
+  font-size: 13px;
+}
+.line.problem {
+  padding: 6px 9px;
+  background: #fff4e0;
+  color: #8a5a12;
+  font-size: 14px;
+}
+.line.waiting { color: #9aa8b6; font-style: italic; }
+.line.win {
+  padding: 10px;
+  background: #fff3b0;
+  border-radius: 6px;
+  font-weight: bold;
+  text-align: center;
+}
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-height: 30px; }
+.idea {
+  padding: 5px 11px;
+  border: 1px solid #c9d4df;
+  border-radius: 20px;
+  background: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.idea:hover { border-color: #01aefd; color: #0a6299; }
+.composer { display: flex; gap: 8px; margin-top: 10px; }
+.composer input {
+  flex: 1;
+  padding: 11px;
+  border: 1px solid #d8dfe7;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.composer button {
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #01aefd;
+  color: #ffffff;
+  font-size: 15px;
+  cursor: pointer;
+}
+.composer button:disabled { background: #9aa8b6; cursor: wait; }
+.panel {
+  padding: 14px;
+  background: #1f3a52;
+  color: #e8eef4;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.panel h2 { margin: 0 0 12px; font-size: 17px; color: #ffd633; }
+.panel h3 { margin: 18px 0 6px; font-size: 14px; }
+.panel p { margin: 0 0 6px; }
+.goals { margin: 0; padding: 0; list-style: none; }
+.goals li { margin-bottom: 4px; color: #9fb3c6; }
+.goals li.done { color: #ffd633; }
+.credits {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #d8dfe7;
+  color: #6b7787;
+  font-size: 12px;
+}
+.credits p { margin: 0 0 4px; }
+@media (max-width: 560px) {
+  .layout { grid-template-columns: 1fr; }
+  #story { height: 260px; }
+}
+</style>
+<main class="app">
+  <header class="top">
+    <h1>The Lamp on Gull Rock</h1>
+    <p class="tag">The AI tells the story. My code decides what is true.</p>
+  </header>
+  <div class="layout">
+    <section class="play">
+      <div id="story" class="story"></div>
+      <form id="composer" class="composer">
+        <input id="prompt" placeholder="What do you do?" autocomplete="off">
+        <button id="send" type="submit">Go</button>
+      </form>
+    </section>
+  </div>
+</main>
+<script>
+// The world is DATA. Every place, thing and person in the game lives here.
+// script.js reads this file. Nothing ever changes it while the game runs.
+const WORLD = {
+  start: 'beach',
+
+  places: {
+    beach: {
+      name: 'Pebble Beach',
+      about: 'Grey pebbles and cold surf. Gulls argue over a crab shell.',
+      exits: { north: 'cliff', east: 'harbour' },
+      items: [],
+      coins: 1,
+      people: []
+    },
+    harbour: {
+      name: 'Gull Rock Harbour',
+      about: 'Fishing boats knock together. A little shop has its door open.',
+      exits: { west: 'beach', north: 'cottage' },
+      items: ['oar'],
+      coins: 0,
+      people: ['pim']
+    },
+    cottage: {
+      name: 'Keeper Cottage',
+      about: 'A warm kitchen that smells of tea.',
+      exits: { south: 'harbour', east: 'cliff' },
+      items: ['key'],
+      coins: 0,
+      people: ['mara']
+    },
+    cliff: {
+      name: 'Cliff Path',
+      about: 'A windy path on the cliff top. A dark lighthouse stands to the north.',
+      exits: { south: 'beach', west: 'cottage', north: 'tower', down: 'cave' },
+      items: [],
+      coins: 1,
+      people: []
+    },
+    cave: {
+      name: 'Sea Cave',
+      about: 'Dripping rock and the smell of seaweed. Something glints at the back.',
+      exits: { up: 'cliff' },
+      items: ['lens'],
+      coins: 2,
+      people: [],
+      creature: 'crab'
+    },
+    tower: {
+      name: 'Lighthouse Door',
+      about: 'A heavy iron door at the foot of the lighthouse. Behind it, stairs go up.',
+      exits: { south: 'cliff', up: 'lamp' },
+      items: [],
+      coins: 0,
+      people: [],
+      locked: 'up',                          // week 10: this way is locked...
+      needs: 'Unlock the lighthouse door'    // ...until this job is done
+    },
+    lamp: {
+      name: 'Lamp Room',
+      about: 'A round room at the top of the lighthouse, with a great lamp in the middle.',
+      exits: { down: 'tower' },
+      items: [],
+      coins: 0,
+      people: []
+    }
+  },
+
+  // Short names: these get read out every time you see the thing.
+  items: {
+    oar: 'a heavy wooden oar',
+    key: 'the iron lighthouse key',
+    lens: 'the lighthouse lens',
+    oil: 'a can of lamp oil'
+  },
+
+  // Week 9: the crab is the only thing on the island that fights back.
+  creatures: {
+    crab: { name: 'giant crab', health: 6, guards: 'lens' }
+  },
+
+  // Week 10: the jobs that win the game. Use the item in the place.
+  jobs: [
+    { goal: 'Unlock the lighthouse door', item: 'key', place: 'tower',
+      says: 'The key turns with a clunk. The lighthouse door swings open.' },
+    { goal: 'Fit the lens', item: 'lens', place: 'lamp',
+      says: 'You fit the great lens back into the lamp.' },
+    { goal: 'Pour the oil', item: 'oil', place: 'lamp',
+      says: 'You pour the oil into the lamp and light the wick.' }
+  ],
+  win: 'The lamp blazes! Out in the fog, the Marigold turns away from the reef. You win!',
+
+  // Week 11: each person has a personality. Week 12: some of them sell things.
+  people: {
+    mara: {
+      name: 'Mara',
+      persona: 'You are Mara, the old lighthouse keeper of Gull Rock. Your knees are ' +
+        'too bad for the stairs now. You are warm and a little forgetful. Your ' +
+        'grandson Tobi sails home tonight, and you are worried about the dark lamp.',
+      sells: {}
+    },
+    pim: {
+      name: 'Pim',
+      persona: 'You are Pim, who runs the harbour shop on Gull Rock. You are cheerful ' +
+        'and love to chat. You sell lamp oil for 3 coins and never lower the price, ' +
+        'however nicely anyone asks.',
+      sells: { oil: 3 }
+    }
+  },
+
+  // Week 13: the lore book. Too much to send every time, so the game looks
+  // up only the entries whose words match what is going on.
+  lore: [
+    { words: ['lighthouse', 'lamp', 'light'],
+      text: 'The lighthouse has guided boats past the reef for a hundred years. Its lamp needs the lens fitted and oil poured in.' },
+    { words: ['storm', 'lens', 'broken'],
+      text: 'Last week the storm shook the lens out of the lamp. The tide carried it into the sea cave below the cliff.' },
+    { words: ['marigold', 'boat', 'ship', 'tobi', 'grandson'],
+      text: 'The Marigold is a small fishing boat. Tobi sails it home tonight, and with no light he cannot see the reef.' },
+    { words: ['crab', 'cave', 'claw'],
+      text: 'A giant crab lives in the sea cave. It guards shiny things and will not give them up without a fight.' },
+    { words: ['mara', 'keeper', 'cottage'],
+      text: 'Mara kept the light for forty years. The lighthouse key is in her cottage.' },
+    { words: ['pim', 'shop', 'oil', 'buy'],
+      text: 'Pim sells lamp oil in the harbour shop. It is always 3 coins.' },
+    { words: ['coin', 'money'],
+      text: 'Gull Rock uses old copper coins. People drop them on the paths and in the cave.' },
+    { words: ['oar', 'weapon', 'fight'],
+      text: 'A heavy old oar leans on the harbour wall. Anyone may borrow it. It helps in a fight.' }
+  ]
+};
+<\/script>
+<script>
+// Week 1: is the world loaded?
+console.log('Places in my world:', Object.keys(WORLD.places).length);
+
+// Week 1: find the boxes we named in index.html.
+const storyBox = document.getElementById('story');
+const composer = document.getElementById('composer');
+const promptBox = document.getElementById('prompt');
+
+// Put one line into the story. 'who' picks how it looks.
+function addLine(who, text) {
+  const line = document.createElement('p');
+  line.className = 'line ' + who;
+  line.textContent = text;
+  storyBox.appendChild(line);
+  storyBox.scrollTop = storyBox.scrollHeight;
+  return line;
+}
+
+// The opening scene.
+const first = WORLD.places[WORLD.start];
+addLine('story', first.name + '. ' + first.about);
+<\/script></script><script type="application/json" id="files-cp1">{"index.html": "\u003clink rel=\"stylesheet\" href=\"style.css\">\n\u003cmain class=\"app\">\n  \u003cheader class=\"top\">\n    \u003ch1>The Lamp on Gull Rock\u003c/h1>\n    \u003cp class=\"tag\">The AI tells the story. My code decides what is true.\u003c/p>\n  \u003c/header>\n  \u003cdiv class=\"layout\">\n    \u003csection class=\"play\">\n      \u003cdiv id=\"story\" class=\"story\">\u003c/div>\n      \u003cform id=\"composer\" class=\"composer\">\n        \u003cinput id=\"prompt\" placeholder=\"What do you do?\" autocomplete=\"off\">\n        \u003cbutton id=\"send\" type=\"submit\">Go\u003c/button>\n      \u003c/form>\n    \u003c/section>\n  \u003c/div>\n\u003c/main>\n\u003cscript src=\"world.js\">\u003c/script>\n\u003cscript src=\"script.js\">\u003c/script>\n", "style.css": "body {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  background: #e8eef4;\n  color: #1f2a37;\n}\n.app {\n  max-width: 860px;\n  margin: 0 auto;\n  padding: 20px;\n}\n.top h1 { margin: 0 0 4px; font-size: 26px; }\n.tag { margin: 0 0 12px; color: #6b7787; font-size: 14px; }\n.layout {\n  display: grid;\n  grid-template-columns: 1fr 230px;\n  gap: 14px;\n  margin-bottom: 14px;\n}\n#story {\n  height: 380px;\n  overflow-y: auto;\n  padding: 14px;\n  background: #fdfcf8;\n  border: 1px solid #d8dfe7;\n  border-radius: 8px;\n}\n.line { margin: 0 0 10px; line-height: 1.55; white-space: pre-wrap; }\n.line.you { color: #0a6299; font-weight: bold; }\n.line.you::before { content: \"> \"; }\n.line.story { font-family: Georgia, serif; font-size: 16px; }\n.line.fact {\n  padding: 3px 8px;\n  border-left: 3px solid #9aa8b6;\n  color: #55606c;\n  font-size: 12px;\n}\n.line.referee {\n  padding: 6px 9px;\n  background: #fdeeee;\n  color: #9b2c2c;\n  font-size: 13px;\n}\n.line.problem {\n  padding: 6px 9px;\n  background: #fff4e0;\n  color: #8a5a12;\n  font-size: 14px;\n}\n.line.waiting { color: #9aa8b6; font-style: italic; }\n.line.win {\n  padding: 10px;\n  background: #fff3b0;\n  border-radius: 6px;\n  font-weight: bold;\n  text-align: center;\n}\n.suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-height: 30px; }\n.idea {\n  padding: 5px 11px;\n  border: 1px solid #c9d4df;\n  border-radius: 20px;\n  background: #ffffff;\n  font-size: 13px;\n  cursor: pointer;\n}\n.idea:hover { border-color: #01aefd; color: #0a6299; }\n.composer { display: flex; gap: 8px; margin-top: 10px; }\n.composer input {\n  flex: 1;\n  padding: 11px;\n  border: 1px solid #d8dfe7;\n  border-radius: 6px;\n  font-size: 15px;\n}\n.composer button {\n  padding: 11px 20px;\n  border: 0;\n  border-radius: 6px;\n  background: #01aefd;\n  color: #ffffff;\n  font-size: 15px;\n  cursor: pointer;\n}\n.composer button:disabled { background: #9aa8b6; cursor: wait; }\n.panel {\n  padding: 14px;\n  background: #1f3a52;\n  color: #e8eef4;\n  border-radius: 8px;\n  font-size: 14px;\n}\n.panel h2 { margin: 0 0 12px; font-size: 17px; color: #ffd633; }\n.panel h3 { margin: 18px 0 6px; font-size: 14px; }\n.panel p { margin: 0 0 6px; }\n.goals { margin: 0; padding: 0; list-style: none; }\n.goals li { margin-bottom: 4px; color: #9fb3c6; }\n.goals li.done { color: #ffd633; }\n.credits {\n  margin-top: 22px;\n  padding-top: 14px;\n  border-top: 1px solid #d8dfe7;\n  color: #6b7787;\n  font-size: 12px;\n}\n.credits p { margin: 0 0 4px; }\n@media (max-width: 560px) {\n  .layout { grid-template-columns: 1fr; }\n  #story { height: 260px; }\n}\n", "world.js": "// The world is DATA. Every place, thing and person in the game lives here.\n// script.js reads this file. Nothing ever changes it while the game runs.\nconst WORLD = {\n  start: 'beach',\n\n  places: {\n    beach: {\n      name: 'Pebble Beach',\n      about: 'Grey pebbles and cold surf. Gulls argue over a crab shell.',\n      exits: { north: 'cliff', east: 'harbour' },\n      items: [],\n      coins: 1,\n      people: []\n    },\n    harbour: {\n      name: 'Gull Rock Harbour',\n      about: 'Fishing boats knock together. A little shop has its door open.',\n      exits: { west: 'beach', north: 'cottage' },\n      items: ['oar'],\n      coins: 0,\n      people: ['pim']\n    },\n    cottage: {\n      name: 'Keeper Cottage',\n      about: 'A warm kitchen that smells of tea.',\n      exits: { south: 'harbour', east: 'cliff' },\n      items: ['key'],\n      coins: 0,\n      people: ['mara']\n    },\n    cliff: {\n      name: 'Cliff Path',\n      about: 'A windy path on the cliff top. A dark lighthouse stands to the north.',\n      exits: { south: 'beach', west: 'cottage', north: 'tower', down: 'cave' },\n      items: [],\n      coins: 1,\n      people: []\n    },\n    cave: {\n      name: 'Sea Cave',\n      about: 'Dripping rock and the smell of seaweed. Something glints at the back.',\n      exits: { up: 'cliff' },\n      items: ['lens'],\n      coins: 2,\n      people: [],\n      creature: 'crab'\n    },\n    tower: {\n      name: 'Lighthouse Door',\n      about: 'A heavy iron door at the foot of the lighthouse. Behind it, stairs go up.',\n      exits: { south: 'cliff', up: 'lamp' },\n      items: [],\n      coins: 0,\n      people: [],\n      locked: 'up',                          // week 10: this way is locked...\n      needs: 'Unlock the lighthouse door'    // ...until this job is done\n    },\n    lamp: {\n      name: 'Lamp Room',\n      about: 'A round room at the top of the lighthouse, with a great lamp in the middle.',\n      exits: { down: 'tower' },\n      items: [],\n      coins: 0,\n      people: []\n    }\n  },\n\n  // Short names: these get read out every time you see the thing.\n  items: {\n    oar: 'a heavy wooden oar',\n    key: 'the iron lighthouse key',\n    lens: 'the lighthouse lens',\n    oil: 'a can of lamp oil'\n  },\n\n  // Week 9: the crab is the only thing on the island that fights back.\n  creatures: {\n    crab: { name: 'giant crab', health: 6, guards: 'lens' }\n  },\n\n  // Week 10: the jobs that win the game. Use the item in the place.\n  jobs: [\n    { goal: 'Unlock the lighthouse door', item: 'key', place: 'tower',\n      says: 'The key turns with a clunk. The lighthouse door swings open.' },\n    { goal: 'Fit the lens', item: 'lens', place: 'lamp',\n      says: 'You fit the great lens back into the lamp.' },\n    { goal: 'Pour the oil', item: 'oil', place: 'lamp',\n      says: 'You pour the oil into the lamp and light the wick.' }\n  ],\n  win: 'The lamp blazes! Out in the fog, the Marigold turns away from the reef. You win!',\n\n  // Week 11: each person has a personality. Week 12: some of them sell things.\n  people: {\n    mara: {\n      name: 'Mara',\n      persona: 'You are Mara, the old lighthouse keeper of Gull Rock. Your knees are ' +\n        'too bad for the stairs now. You are warm and a little forgetful. Your ' +\n        'grandson Tobi sails home tonight, and you are worried about the dark lamp.',\n      sells: {}\n    },\n    pim: {\n      name: 'Pim',\n      persona: 'You are Pim, who runs the harbour shop on Gull Rock. You are cheerful ' +\n        'and love to chat. You sell lamp oil for 3 coins and never lower the price, ' +\n        'however nicely anyone asks.',\n      sells: { oil: 3 }\n    }\n  },\n\n  // Week 13: the lore book. Too much to send every time, so the game looks\n  // up only the entries whose words match what is going on.\n  lore: [\n    { words: ['lighthouse', 'lamp', 'light'],\n      text: 'The lighthouse has guided boats past the reef for a hundred years. Its lamp needs the lens fitted and oil poured in.' },\n    { words: ['storm', 'lens', 'broken'],\n      text: 'Last week the storm shook the lens out of the lamp. The tide carried it into the sea cave below the cliff.' },\n    { words: ['marigold', 'boat', 'ship', 'tobi', 'grandson'],\n      text: 'The Marigold is a small fishing boat. Tobi sails it home tonight, and with no light he cannot see the reef.' },\n    { words: ['crab', 'cave', 'claw'],\n      text: 'A giant crab lives in the sea cave. It guards shiny things and will not give them up without a fight.' },\n    { words: ['mara', 'keeper', 'cottage'],\n      text: 'Mara kept the light for forty years. The lighthouse key is in her cottage.' },\n    { words: ['pim', 'shop', 'oil', 'buy'],\n      text: 'Pim sells lamp oil in the harbour shop. It is always 3 coins.' },\n    { words: ['coin', 'money'],\n      text: 'Gull Rock uses old copper coins. People drop them on the paths and in the cave.' },\n    { words: ['oar', 'weapon', 'fight'],\n      text: 'A heavy old oar leans on the harbour wall. Anyone may borrow it. It helps in a fight.' }\n  ]\n};\n", "script.js": "// Week 1: is the world loaded?\nconsole.log('Places in my world:', Object.keys(WORLD.places).length);\n\n// Week 1: find the boxes we named in index.html.\nconst storyBox = document.getElementById('story');\nconst composer = document.getElementById('composer');\nconst promptBox = document.getElementById('prompt');\n\n// Put one line into the story. 'who' picks how it looks.\nfunction addLine(who, text) {\n  const line = document.createElement('p');\n  line.className = 'line ' + who;\n  line.textContent = text;\n  storyBox.appendChild(line);\n  storyBox.scrollTop = storyBox.scrollHeight;\n  return line;\n}\n\n// The opening scene.\nconst first = WORLD.places[WORLD.start];\naddLine('story', first.name + '. ' + first.about);\n"}</script></section><section class="slide"><h2>Your turn</h2><p class="sub">Four minutes</p><ul class="pts"><li>Rewrite one &#x27;about&#x27; in world.js</li><li>Press Run</li><li>You changed the game without changing the code</li></ul></section></div>
+<div class="bar">
+  <button class="prev" title="Previous slide (left arrow)">&lsaquo;</button>
+  <button class="next" title="Next slide (right arrow, space)">&rsaquo;</button>
+  <span class="count"></span>
+  <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="spacer"></span>
+  <span class="hint">arrows or space to move &middot; f for full screen</span>
+  <button class="full" title="Full screen (f)">Full screen</button>
+</div>
+<script>
+var slides = [].slice.call(document.querySelectorAll('.slide'));
+var dots = [].slice.call(document.querySelectorAll('.dots i'));
+var count = document.querySelector('.count');
+var at = 0;
+// The week this deck is (from its own filename), so the classroom shell knows
+// which week + slide the teacher is on - that is the compare point for the
+// teacher's "Identify problem" (only what the class has reached so far).
+var DECK_WEEK = (function () { var m = location.pathname.match(/week-(\d+)/); return m ? parseInt(m[1], 10) : null; })();
+
+function reportSlide() {
+  if (window.parent === window) return;
+  try { window.parent.postMessage({ utg: 'deck', action: 'slide', week: DECK_WEEK, index: at, total: slides.length }, location.origin); } catch (e) {}
+}
+
+function show(next, push) {
+  at = Math.max(0, Math.min(slides.length - 1, next));
+  slides.forEach(function (s, i) { s.classList.toggle('on', i === at); });
+  dots.forEach(function (d, i) { d.classList.toggle('on', i === at); });
+  count.textContent = (at + 1) + ' / ' + slides.length;
+  if (push !== false) history.replaceState(null, '', '#' + (at + 1));
+  focusTypedLine(slides[at]);
+  reportSlide();
+}
+
+// A code slide can be taller than the screen. The line to type is always the
+// newest (last) line of the block, so when a scrollable code slide opens, jump
+// to the bottom - the line they type and its note land on screen and nobody has
+// to scroll down to find them. Review ("all together") slides have no such line,
+// so they read from the top.
+function focusTypedLine(slide) {
+  if (!slide || !slide.classList.contains('line')) return;
+  var hasTarget = !!slide.querySelector('tr.hi');
+  function go() {
+    // Bail if the class moved on before a late callback (font load) fires.
+    if (slides[at] !== slide || !slide.classList.contains('on')) return;
+    slide.scrollTop = hasTarget ? slide.scrollHeight : 0;
+  }
+  requestAnimationFrame(go);
+  // Rubik/Consolas can load after first paint and make the code taller; without
+  // re-running once fonts are in, the jump uses the pre-font height and stops
+  // short, leaving the line off-screen - exactly the bug this fixes.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+}
+// Deep link, so a reload - or opening straight at a slide - keeps the place.
+show(parseInt((location.hash || '').slice(1), 10) - 1 || 0, false);
+
+document.querySelector('.prev').onclick = function () { show(at - 1); };
+document.querySelector('.next').onclick = function () { show(at + 1); };
+dots.forEach(function (d, i) { d.onclick = function () { show(i); }; });
+document.querySelector('.full').onclick = function () {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+};
+// Full screen and any projector/window resize change the slide height, so
+// re-pin the line-to-type to the bottom of whatever code slide is showing.
+window.addEventListener('resize', function () { focusTypedLine(slides[at]); });
+
+document.addEventListener('keydown', function (event) {
+  var key = event.key;
+  if (key === 'ArrowRight' || key === 'PageDown' || key === ' ' || key === 'Enter') show(at + 1);
+  else if (key === 'ArrowLeft' || key === 'PageUp' || key === 'Backspace') show(at - 1);
+  else if (key === 'Home') show(0);
+  else if (key === 'End') show(slides.length - 1);
+  else if (key === 'f') document.querySelector('.full').click();
+  else if (key === 'Escape') {
+    // Inside the classroom this deck is an iframe: tell the page holding it to
+    // close rather than leaving the teacher stuck in a panel with no exit.
+    if (document.fullscreenElement) return;   // the browser handles that one
+    if (window.parent !== window) window.parent.postMessage({ utg: 'deck', action: 'close' }, location.origin);
+  } else return;
+  event.preventDefault();
+});
+// An iframe gets no keys until something in it is focused.
+window.addEventListener('load', function () { window.focus(); });
+document.addEventListener('click', function () { window.focus(); });
+
+// The demo AI key, so a checkpoint on an AI week can reply for real. It lives in
+// the classroom database, never in these published files, and is handed only to
+// a TEACHER. A teacher proves it either with a signed-in instructor/admin
+// account token, or - the common case - with the instructor 4-letter code they
+// used to open the curriculum, which the access gate saved as utg_class_code. A
+// student has a STUDENT code, which the server refuses, so the checkpoint just
+// shows the interface for them. Fetched once and cached.
+var _cpKey;
+function cpDemoKey() {
+  if (_cpKey) return _cpKey;
+  _cpKey = new Promise(function (resolve) {
+    var host = location.hostname;
+    var api = (host === 'localhost' || host === '127.0.0.1')
+      ? 'http://127.0.0.1:8787' : 'https://utg-classroom-api.utgapps.workers.dev';
+    var token = null, code = null;
+    try { token = (JSON.parse(localStorage.getItem('utg_account') || 'null') || {}).token; } catch (e) {}
+    try { code = (localStorage.getItem('utg_class_code') || '').trim(); } catch (e) {}
+    var req;
+    if (token) {
+      req = fetch(api + '/demo-key', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } });
+    } else if (code) {
+      req = fetch(api + '/demo-key', { method: 'POST', cache: 'no-store',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) });
+    } else { resolve(null); return; }
+    req.then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { resolve((d && d.key) || null); })
+      .catch(function () { resolve(null); });
+  });
+  return _cpKey;
+}
+
+// Checkpoint slides: download the files as they stand at this checkpoint, as a
+// zip - index.html, style.css and script.js, exactly as typed on the slides, so
+// a student who fell behind can catch up and a teacher has a known-good copy.
+// Built right here in the page (a plain "stored" zip needs no library), so it
+// works offline and inside the classroom's slide viewer alike.
+var CRC_TABLE = (function () {
+  var t = [];
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {           // [{name, text}] -> Uint8Array
+  var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+  var DATE = (2026 - 1980) << 9 | 1 << 5 | 1;   // a fixed date: same files, same zip
+  function head(sig, size) { var b = new DataView(new ArrayBuffer(size)); b.setUint32(0, sig, true); return b; }
+  files.forEach(function (f) {
+    var name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    var h = head(0x04034b50, 30);
+    h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);   // version, UTF-8 names
+    h.setUint16(12, DATE, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, name.length, true);
+    var c = head(0x02014b50, 46);
+    c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(14, DATE, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    central.push(new Uint8Array(c.buffer), name);
+    offset += 30 + name.length + data.length;
+  });
+  var size = central.reduce(function (n, p) { return n + p.length; }, 0);
+  var e = head(0x06054b50, 22);
+  e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, offset, true);
+  var all = parts.concat(central, [new Uint8Array(e.buffer)]);
+  var out = new Uint8Array(all.reduce(function (n, p) { return n + p.length; }, 0)), at = 0;
+  all.forEach(function (p) { out.set(p, at); at += p.length; });
+  return out;
+}
+[].slice.call(document.querySelectorAll('.cp-zip')).forEach(function (btn) {
+  btn.onclick = function (e) {
+    e.stopPropagation();
+    var id = btn.getAttribute('data-cp'), folder = btn.getAttribute('data-name');
+    var files = JSON.parse(document.getElementById('files-' + id).textContent);
+    var zip = makeZip(Object.keys(files).map(function (n) { return { name: folder + '/' + n, text: files[n] }; }));
+    var url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = folder + '.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  };
+});
+
+// Checkpoint slides: reveal the project's live output so the class can compare.
+[].slice.call(document.querySelectorAll('.cp-run')).forEach(function (btn) {
+  btn.onclick = function (e) {
+    e.stopPropagation();
+    var id = btn.getAttribute('data-cp');
+    var out = document.getElementById('out-' + id);
+    if (out.firstChild) {
+      if (out._cpStop) out._cpStop();       // drop the console listener
+      out.innerHTML = ''; btn.textContent = '▶ Show the output'; return;
+    }
+    // The stored page escapes the script close tag so the text/plain box is not
+    // closed early; undo that before it becomes a real document, or the first
+    // script tag never closes and none of the project's JS runs. (The close tag
+    // is built from pieces so this very file does not contain a literal one.)
+    var CLOSE = '<' + '/script';
+    var raw = document.getElementById('src-' + id).textContent.split('<\\' + '/script').join(CLOSE);
+    var frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+    frame.setAttribute('allow', 'local-network-access *');
+    out.appendChild(frame);
+
+    // A console under the output, fed by the bridge inside the page. It is how
+    // the class sees a console.log, an error, or a request that failed.
+    var con = document.createElement('div');
+    con.className = 'cp-console';
+    con.innerHTML = '<div class="cp-console-head">Console</div>'
+                  + '<div class="cp-console-body"><span class="cp-muted">console.log, errors '
+                  + 'and network requests from the output show up here.</span></div>';
+    out.appendChild(con);
+    var body = con.querySelector('.cp-console-body');
+    var first = true;
+    function onMsg(ev) {
+      if (ev.source !== frame.contentWindow) return;          // only this output
+      var d = ev.data; if (!d || d.utg !== 'cp-log') return;
+      if (first) { body.innerHTML = ''; first = false; }       // clear the hint
+      var row = document.createElement('div');
+      row.className = 'cp-row ' + (d.level || 'log');
+      row.textContent = d.text;
+      body.appendChild(row); body.scrollTop = body.scrollHeight;
+    }
+    window.addEventListener('message', onMsg);
+    out._cpStop = function () { window.removeEventListener('message', onMsg); };
+
+    // If this page calls the AI, put the teacher's demo key where the student's
+    // key would go, so it can reply for real. No key (or not a teacher) leaves
+    // the placeholder - the interface still runs, the request just says why.
+    var needsKey = raw.indexOf('sk-class-put-your-own-key-here') >= 0;
+    (needsKey ? cpDemoKey() : Promise.resolve(null)).then(function (key) {
+      frame.srcdoc = key ? raw.split('sk-class-put-your-own-key-here').join(key) : raw;
+    });
+    btn.textContent = 'Hide the output';
+  };
+});
+</script>

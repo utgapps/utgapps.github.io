@@ -1,0 +1,337 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Student homework book &middot; UTG Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#01aefd;--brand-dark:#0294d8;--brand-ink:#0a6299;--brand-tint:#e7f7ff;
+--gold:#ffd633;--ink:#1f2a37;--muted:#6b7787;--bg:#eef2f7;--surface:#fff;--border:#dbe3ec;
+--add:#e8f8ec;--add-edge:#37a95d;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 80px}
+header.site{display:flex;align-items:center;gap:12px;padding:16px 22px;background:var(--surface);border-bottom:1px solid var(--border)}
+header.site img{height:26px}
+header.site .slash{color:#b8c8ce}
+header.site strong{font-size:15px;letter-spacing:.02em}
+.eyebrow{color:var(--brand);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+h1{font-size:34px;margin:0 0 10px;line-height:1.2}
+h2{font-size:23px;margin:34px 0 12px}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{color:var(--muted);font-size:17px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:20px;margin:16px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.wk-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:16px;color:inherit}
+.wk-card:hover{border-color:var(--brand)}
+.wk-card .n{color:var(--brand);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.wk-card h3{margin:6px 0 4px;font-size:16px}
+.wk-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.pill{display:inline-block;background:var(--brand-tint);color:var(--brand-ink);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;margin:0 6px 6px 0}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-top:6px}
+.tab{border:0;border-right:1px solid var(--border);background:#f7fafb;color:#52707a;padding:10px 14px;font:700 12px Rubik,sans-serif;cursor:pointer}
+.tab.active{background:var(--surface);color:var(--brand);box-shadow:inset 0 -2px var(--brand)}
+/* ---- code ---- */
+.snip{margin:14px 0;border:1px solid #223f49;border-radius:9px;overflow:hidden;background:#0f1b21}
+.snip-head{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#16303a;
+  color:#9fc4cf;font-size:12px;letter-spacing:.02em}
+.snip-head .file{color:#8fd7f0;font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.snip-head .rng{color:#6d8c97}
+.snip-head .tag{margin-left:auto;color:#6d8c97}
+.snip-head button{border:1px solid #33586a;background:transparent;color:#a8ccd8;border-radius:5px;
+  padding:4px 10px;font:600 11px Rubik,sans-serif;cursor:pointer}
+.snip-head button:hover{border-color:#5f93a8;color:#dff0f6}
+.snip .code{overflow:auto;margin:0;padding:10px 0}
+.snip table{border-collapse:collapse;width:100%;
+  font:13px/1.85 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.snip td{padding:0;white-space:pre;vertical-align:top}
+.snip td.ln{width:1%;padding:0 14px 0 16px;text-align:right;color:#44646f;user-select:none}
+.snip td.src{color:#d7e6ea;padding-right:18px}
+/* new lines get a quiet tint and an accent bar, not a solid block of colour */
+.snip tr.new td.src{background:rgba(63,186,110,.12)}
+.snip tr.new td.ln{background:rgba(63,186,110,.12);color:#79d3a0;box-shadow:inset 3px 0 #3fba6e}
+/* a line this week removes - shown where it used to be, struck through */
+.snip tr.gone td.src{background:rgba(201,74,58,.10);color:#e39289;text-decoration:line-through;
+  text-decoration-color:rgba(227,146,137,.65)}
+.snip tr.gone td.ln{background:rgba(201,74,58,.10);color:#e39289;box-shadow:inset 3px 0 #c94a3a}
+
+.teach-row{margin:14px 0 18px}
+.pill.ghost{background:var(--surface);color:var(--brand-ink);border:1px solid var(--border)}
+.pill.ghost:hover{border-color:var(--brand);background:var(--brand-tint)}
+@media print{.teach-row{display:none}}
+
+/* ---- week anchors ---- */
+.chapter{scroll-margin-top:74px}
+/* Opened inside the classroom the page is already inside a titled panel, so
+   the site header, the intro and the print button would only be noise. */
+body.embedded header.site,body.embedded .printbtn,body.embedded .wk-switch,
+body.embedded .brief,body.embedded footer{display:none}
+body.embedded .wrap{padding-top:8px}
+.note{border-left:3px solid var(--brand);background:var(--brand-tint);padding:12px 14px;margin:14px 0;font-size:14px;border-radius:0 6px 6px 0}
+.warn{border-left:3px solid #e9952a;background:#fff8e9;padding:12px 14px;margin:14px 0;font-size:14px;border-radius:0 6px 6px 0}
+.bonus{border-left:3px solid var(--gold);background:#fffbea;padding:12px 14px;margin:14px 0;font-size:14px;border-radius:0 6px 6px 0}
+.muted{color:var(--muted)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:18px;border-top:1px solid var(--border)}
+footer{color:var(--muted);font-size:13px;padding:24px 22px;text-align:center}
+ul.tight li{margin-bottom:5px}
+@media print{
+  @page{size:letter;margin:14mm}
+  body{background:#fff}
+  header.site,.nav,.snip-head button,.noprint{display:none}
+  .beat{break-inside:avoid;page-break-inside:avoid}
+  .snip{break-inside:avoid;page-break-inside:avoid}
+  .chapter{page-break-before:always;page-break-inside:avoid}
+  .chapter:first-of-type{page-break-before:avoid}
+  .card,.note,.warn,.bonus{page-break-inside:avoid}
+}
+html:not(.utg-can-print) .printbtn{display:none}
+@media print{html:not(.utg-can-print) body{display:none}}
+</style>
+<script>window.UTG_GUARD="../";window.UTG_TOOL="ai102";document.write('<script src="../class-codes.js?t='+Date.now()+'"><\/script>');</script>
+<script src="../guard.js"></script>
+<header class="site"><a href="../"><img src="https://s3.us-west-1.amazonaws.com/utg.pictures.videos/UTGWeb/utglogoh.svg" alt="UTG Academy"></a><span class="slash">/</span><strong>AI102</strong></header>
+<div class="wrap">
+<p class="eyebrow">Student homework book</p>
+<h1>AI102 &#183; The Game Master</h1>
+<p class="lead">One chapter per week. Do the challenges on your own project - there is no separate file to make.</p>
+<button class="printbtn pill" onclick="window.print()">Print to PDF</button>
+<div class="warn"><h3 style="margin-top:0">Read this first</h3>
+<p><strong>The school AI only answers on the school network.</strong> The address in
+<code>AI_BASE</code> is a machine in this building. At home, requests to it fail to connect.
+That is expected, and it is not a bug in anybody's code. The homework in this book is written so
+that none of it needs the AI.</p>
+
+<p><strong>Forty requests a minute.</strong> Each student key allows forty. From week 8 a single
+turn of the game uses three or four of them, and by week 14 it can use five. Playing at a normal
+speed never gets near the limit. Holding down Enter does. Your code handles it: it waits as long
+as it is told to, and tries once more.</p>
+
+<p><strong>Everything here is written to the OpenAI standard.</strong> The tools, the agent loop
+and the JSON you write in this course are the same ones a real product uses.</p>
+
+<p><strong>One honest warning.</strong> A key written into a web page can be read by anyone who
+opens that page. That is fine for a class key on a school network, with a request limit and no
+bill attached. It is <em>not</em> fine for a key of your own with a card behind it.</p>
+</div>
+<section class="chapter">
+<p class="eyebrow">Chapter 1</p>
+<h2>The world is data</h2>
+<p class="lead">This term you build a text adventure told by AI. Today you meet the world it happens in: one file, full of places, things and people, that your code reads.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>The world is data: one object, in world.js, holding every place, thing and person.</li><li>Square brackets look something up by its label: WORLD.places[&#x27;beach&#x27;].</li><li>world.js has to load before script.js, because your code reads it.</li><li>You can change the game without changing any code.</li><li>The AI will tell the story. Your code will decide what is true.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">data</span><span class="pill">object</span><span class="pill">lookup</span><span class="pill">world.js</span><span class="pill">Object.keys</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Add a place</strong><p style="margin:8px 0 0">Invent one new place and add it to world.js. Give it everything the other places have: a name, an about, exits, items, coins and people. Then add an exit that leads to it from somewhere else.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> The number in your Console goes up from 7 to 8.</p></div><div class="card"><strong>Challenge 2. Draw the map</strong><p style="margin:8px 0 0">Read the exits in world.js and draw the island on paper, with an arrow for every exit.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Your map has every place on it, and no arrow goes to nowhere.</p></div><div class="card"><strong>Challenge 3. Find the trap</strong><p style="margin:8px 0 0">One exit in your map is a trap for programmers: change the word harbour to harbor in the beach&#x27;s exits, and nothing looks wrong. Write down when you think it WOULD go wrong, then change it back.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You have one sentence explaining it. You will find out if you were right in week 3.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-01.html">week 1's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 2</p>
+<h2>The truth</h2>
+<p class="lead">Games need to remember things: where you are, what you have, how hurt you are. Today you put all of it in one object. If something is not in there, it is not true.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>Everything that can change lives in one object, called game.</li><li>Things that never change stay in world.js.</li><li>The panel shows the truth. It never decides anything.</li><li>join turns a list into a sentence, with commas between.</li><li>Change the truth, and everything that shows it follows.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">state</span><span class="pill">truth</span><span class="pill">object</span><span class="pill">let</span><span class="pill">join</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Three lies</strong><p style="margin:8px 0 0">Change one thing in the game object, press Run, and write down everything on the page that changed. Do it three times, with three different things. Then put them all back.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You have three lists, and the game starts on the beach again.</p></div><div class="card"><strong>Challenge 2. Better words</strong><p style="margin:8px 0 0">Change describeHere so it sounds like you wrote it. Try &#x27;You are standing at&#x27; in front of the name, or &#x27;You can go:&#x27; instead of &#x27;Exits:&#x27;.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> The opening line of your game is different from everyone else&#x27;s.</p></div><div class="card"><strong>Challenge 3. Plan a fifth thing</strong><p style="margin:8px 0 0">Think of one more thing your game could remember, such as how tired you are, or what time it is. Write down its label, what it starts at, and what would change it.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> One label, one starting value, and one thing that changes it.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-02.html">week 2's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 3</p>
+<h2>Rules nobody can argue with</h2>
+<p class="lead">Today you can walk. You write the rules of the game as code that says what really happened, and you find out how annoying a computer is when it only understands two words.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>A rule is a function that says what really happened.</li><li>A rule can say no, and then nothing changes.</li><li>runTool is the one door every action goes through.</li><li>split cuts a sentence into a list of words.</li><li>The computer only understands the exact words you told it about.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">rule</span><span class="pill">action</span><span class="pill">fact</span><span class="pill">split</span><span class="pill">turn</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Walk everywhere</strong><p style="margin:8px 0 0">Visit every place in your world, including the one you added. Write down the shortest list of moves that does it.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Your list starts on the beach and reaches every place.</p></div><div class="card"><strong>Challenge 2. Add a rule</strong><p style="margin:8px 0 0">Add a new line to runTool so that typing &#x27;shout&#x27; gives back &#x27;Your voice echoes off the cliff.&#x27; Nothing else changes.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Typing shout works, and typing dance still says Nothing happens.</p></div><div class="card"><strong>Challenge 3. Ways to say it</strong><p style="margin:8px 0 0">Write down ten different ways a person might ask to go north. Test them all. Count how many work.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Ten sentences and a score. Keep it: in week 7 you will test all ten again.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-03.html">week 3's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 4</p>
+<h2>Taking things</h2>
+<p class="lead">Every place has things lying in it, and you can pick them up. That means moving something from one list to another, and never letting it be in two places at once.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>Taking something moves it: out of one list, into another.</li><li>Three dots copy a list, so the original stays safe.</li><li>map turns every item in a list into something else.</li><li>find hands back the first item that passes a test.</li><li>If a thing is not in the list, no words can get it.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">list</span><span class="pill">copy</span><span class="pill">map</span><span class="pill">find</span><span class="pill">splice</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Hide a treasure</strong><p style="margin:8px 0 0">Invent a new thing. Add it to items in world.js with a short id and a full name, then put its id in the items list of one place.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You can find it, take it, and see it in the panel.</p></div><div class="card"><strong>Challenge 2. Trace it on paper</strong><p style="margin:8px 0 0">You are in the harbour and you type: take oar. Write down every line of take that runs, in order, and what each one does.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Your list ends with the sentence that appears on the page.</p></div><div class="card"><strong>Challenge 3. Make the bug</strong><p style="margin:8px 0 0">Delete the line with splice in it, press Run, and take the oar three times. Write down what the panel says. Put the line back.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You can explain in one sentence where the extra oars came from.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-04.html">week 4's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 5</p>
+<h2>The storyteller</h2>
+<p class="lead">Today the AI joins in. Your code decides what really happened, and then hands it to the AI with one instruction: tell this, and make nothing up.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>Your code decides what happened. Then the AI tells it.</li><li>The AI is given the facts and told to add nothing.</li><li>Anything the AI invents is only words: it is not in the truth.</li><li>Every request goes through one function, askAI.</li><li>If a request fails, show the reason and let the player carry on.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">narrator</span><span class="pill">system message</span><span class="pill">facts</span><span class="pill">temperature</span><span class="pill">invented</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. A different storyteller</strong><p style="margin:8px 0 0">Write three versions of the NARRATOR&#x27;s second sentence: one for a spooky story, one for a funny one, and one of your own. Bring them to class and try all three.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Three sentences, and a favourite to test.</p></div><div class="card"><strong>Challenge 2. Fact or fiction</strong><p style="margin:8px 0 0">Here is a fact: &#x27;You take a heavy wooden oar.&#x27; Write two stories about it, one that adds nothing and one that cheats. Underline the cheating.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Two short stories, and at least two things underlined in the second.</p></div><div class="card"><strong>Challenge 3. Why last?</strong><p style="margin:8px 0 0">Imagine the AI went FIRST, told the story, and your code had to make it true. Write down one thing that would go wrong.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> One clear example, in a sentence or two.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-05.html">week 5's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 6</p>
+<h2>Answers your code can read</h2>
+<p class="lead">So far the AI sends back a lump of words. Today it fills in a form instead, so your code can pull the answer apart, check every piece, and turn some of it into buttons.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>Asking for JSON turns an answer into a form your code can read.</li><li>Nothing forces the AI to fill the form in properly.</li><li>So check everything: is it JSON, is the story there, is the list a list?</li><li>null means there was nothing you could use.</li><li>When the check fails, fall back on something plain that still works.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">JSON</span><span class="pill">shape</span><span class="pill">validate</span><span class="pill">null</span><span class="pill">fallback</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Good form, bad form</strong><p style="margin:8px 0 0">Here are three replies. (1) {&quot;story&quot;: &quot;You walk north.&quot;, &quot;ideas&quot;: []}   (2) Sure! {&quot;story&quot;: 7, &quot;ideas&quot;: []}   (3) You walk north. For each, work through readStory on paper and write down what it hands back.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Three answers, each with the line that decided it.</p></div><div class="card"><strong>Challenge 2. Design a form</strong><p style="margin:8px 0 0">Invent a form for an AI that invents monsters. Write the JSON out with at least four labels, and make one of them a list.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> A form a friend could fill in without asking you anything.</p></div><div class="card"><strong>Challenge 3. Two ideas only</strong><p style="margin:8px 0 0">Change your code so that only two buttons ever appear. Find the one number that does it.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You changed one character, and you can say which line it was on.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-06.html">week 6's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 7</p>
+<h2>The AI picks the tool</h2>
+<p class="lead">Today you delete your two-word rule and let the AI work out what people mean. It never does anything itself. It asks for one of your tools, by name, and your code decides.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>A tool is one of your functions, described so an AI can ask for it.</li><li>The AI never runs anything. It asks, and your code decides.</li><li>TOOLS is the menu: if it is not on there, it cannot happen.</li><li>An AI only knows what you send it. It cannot see your map, your panel or your code.</li><li>Give the AI one job at a time: choosing, or storytelling.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">tool</span><span class="pill">tool call</span><span class="pill">description</span><span class="pill">arguments</span><span class="pill">menu</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Write the menu</strong><p style="margin:8px 0 0">On paper, write the tool() line for two things the game cannot do yet: one for feeding a seagull, and one for whistling. Give each a name, a description, and the details it needs.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Two lines in the same shape as the three in TOOLS.</p></div><div class="card"><strong>Challenge 2. Which tool?</strong><p style="margin:8px 0 0">For each of these, write down which of your three tools you think the AI will ask for: &#x27;grab whatever is on the floor&#x27;, &#x27;where am I?&#x27;, &#x27;leg it east&#x27;, &#x27;eat the oar&#x27;.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Four answers. Test them all next time you are in class.</p></div><div class="card"><strong>Challenge 3. A bad description</strong><p style="margin:8px 0 0">Rewrite the description of take so that it is as unhelpful as possible, while still being true. Explain what you think would happen.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> One terrible description, and one sentence of prediction.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-07.html">week 7's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 8</p>
+<h2>The loop that makes an agent</h2>
+<p class="lead">One request, one tool. Today you put that inside a loop: ask, do, tell it what happened, ask again. That loop is what people mean when they say &#x27;AI agent&#x27;.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>An agent is a loop: ask, do, tell it what happened, ask again.</li><li>The AI cannot see the game, so your code has to tell it.</li><li>Always put a limit on a loop that has an AI in it.</li><li>Keep a log of facts, not stories.</li><li>429 means too fast: wait as long as it says, then try once more.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">agent</span><span class="pill">loop</span><span class="pill">round</span><span class="pill">break</span><span class="pill">429</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Follow the loop</strong><p style="margin:8px 0 0">The player types: take the oar and go north. Write out every step of the loop, one line each, starting with &#x27;ask&#x27;. Say what the AI asks for and what your code says back.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Your last line is the AI saying DONE.</p></div><div class="card"><strong>Challenge 2. Three ways out</strong><p style="margin:8px 0 0">Find the three different things that can end the loop in chooseActions. For each one, write an order a player could type that would end it that way.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Three lines of code, and three sentences.</p></div><div class="card"><strong>Challenge 3. A nervous list</strong><p style="margin:8px 0 0">Imagine an agent with these tools: send email, read email, spend money, set an alarm. Put them in order, from safest to scariest. For the scariest one, invent a rule.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> An order, a reason, and a rule.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-08.html">week 8's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 9</p>
+<h2>Dice and danger</h2>
+<p class="lead">There is a crab in the cave, and it fights back. You roll real dice, in code, so that nobody can talk their way out of a fight. Not even the AI.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>Language models cannot roll dice. They guess what number usually comes next.</li><li>Math.random is where luck comes from in JavaScript.</li><li>A fight is one swing at a time, and the dice decide.</li><li>You cannot beat a die roll with good writing.</li><li>If an AI asks for the same thing twice running, it is getting carried away.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">random</span><span class="pill">dice</span><span class="pill">chance</span><span class="pill">guard</span><span class="pill">carried away</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Is it fair?</strong><p style="margin:8px 0 0">Put this at the very bottom of script.js and run it: for (let roll = 0; roll &lt; 20; roll++) { console.log(rollDice(6)); }   Tally the twenty numbers, then take the line out again.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> A tally chart, and one sentence on whether it looks fair.</p></div><div class="card"><strong>Challenge 2. Work out the odds</strong><p style="margin:8px 0 0">Draw a six by six grid: your roll along the top, the crab&#x27;s down the side. Tick every square where you hit it, remembering that a tie is yours. Then draw it again with the oar&#x27;s two added on.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Two grids. You should count 21 ticks, and then 30.</p></div><div class="card"><strong>Challenge 3. A second creature</strong><p style="margin:8px 0 0">Invent a creature. Add it to creatures in world.js, with a name, some health, and something for it to guard. Then give one of your places a line that says creature, like the cave has.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You can describe what will happen when somebody walks in.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-09.html">week 9's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 10</p>
+<h2>How to win</h2>
+<p class="lead">A game needs an ending. Today you add three jobs to do, a locked door, and the moment the lamp lights up. All of it comes from data, so you can change how your game is won.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>A game is won when something your code can check becomes true.</li><li>A job is data: a thing, a place, and what gets said.</li><li>A locked door is a rule that says no until a job is done.</li><li>One if can cover every wrong guess a player could make.</li><li>Change the data, and you change how the game is won.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">goal</span><span class="pill">locked</span><span class="pill">job</span><span class="pill">find</span><span class="pill">ending</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Design your world</strong><p style="margin:8px 0 0">Start planning a world of your own for week 15. It can be anywhere: a school, a space station, a haunted cake shop. Write down five places and how they join up.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> A map with five places, and arrows between them.</p></div><div class="card"><strong>Challenge 2. Three jobs</strong><p style="margin:8px 0 0">For your world, write three jobs. Each needs a thing, the place you use it, and a sentence for when it works. Then write the sentence for winning.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Three jobs and an ending, in the same shape as world.js.</p></div><div class="card"><strong>Challenge 3. Follow the key</strong><p style="margin:8px 0 0">Trace what happens when a player uses the key at the Lighthouse Door, then goes up. Write down each function that runs, in order.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Your list starts with runTool and ends at the Lamp Room.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-10.html">week 10's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 11</p>
+<h2>People who remember you</h2>
+<p class="lead">Mara and Pim can talk today. Each one is a separate conversation with the AI, with a personality of their own and a memory of their own. And neither of them can give you anything.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>A character is a system message: a personality the AI reads first.</li><li>Each person has their own list of memories. Nothing is shared.</li><li>The fact is that they SAID it. It does not have to be true.</li><li>A character with no tools can promise anything and change nothing.</li><li>Short, odd and specific makes the best personality.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">persona</span><span class="pill">character</span><span class="pill">memory</span><span class="pill">separate conversation</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. A person for your world</strong><p style="margin:8px 0 0">Write a persona for one character in the world you designed last week. Four sentences: who they are, what they want, what worries them, and one strange habit.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Somebody who reads it can guess how they would answer &#x27;How are you?&#x27;</p></div><div class="card"><strong>Challenge 2. An argument</strong><p style="margin:8px 0 0">Write six lines of conversation between Mara and Pim, about anything at all. Keep them both in character.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> You could cover up the names and still tell who is talking.</p></div><div class="card"><strong>Challenge 3. Who knows what?</strong><p style="margin:8px 0 0">You tell Mara you are scared of crabs. Then you ask Pim what you are scared of. Write down what is in each person&#x27;s memory list at the end.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Two lists. One of them should not have the word crab in what you told it.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-11.html">week 11's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 12</p>
+<h2>You can try anything</h2>
+<p class="lead">Throw a coin. Sing a song. Buy the oil. Today you find out what happens when a player does something your menu does not have, and why that bug is so easy to miss.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>If nothing on the menu fits, the AI picks the nearest thing. That is a silent bug.</li><li>A catch-all gives it somewhere honest to put everything else.</li><li>Check the facts, not the story, when you are hunting for bugs.</li><li>Prices come from data, so nobody can haggle with them.</li><li>A softlock is when a player can never win. Good rules make it impossible.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">catch-all</span><span class="pill">edge case</span><span class="pill">price</span><span class="pill">softlock</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Bug hunter</strong><p style="margin:8px 0 0">Write down ten things a player might try that nobody in class thought of. For each, say which tool you think the AI will pick.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Ten actions and ten guesses, ready to test.</p></div><div class="card"><strong>Challenge 2. Can you get stuck?</strong><p style="margin:8px 0 0">Look for a softlock. Is there any way to play this game so that winning becomes impossible? Think about coins, dropping things, and fainting.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Either a way to get stuck, or a reason why nobody can.</p></div><div class="card"><strong>Challenge 3. Stock the shop</strong><p style="margin:8px 0 0">In world.js, invent one more thing for Pim to sell. It needs a line in items, and a price in Pim&#x27;s sells.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Two changes, and you can say how many coins a player would need for everything.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-12.html">week 12's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 13</p>
+<h2>The lore book</h2>
+<p class="lead">Ask Pim who Tobi is, and Pim makes something up. The AI was never told. Today you build a lore book, and a way to look up only the pages that matter.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>An AI that was never told something will usually make it up.</li><li>Retrieval means looking up the right page before you answer.</li><li>Score each page by how many of its words came up, then sort.</li><li>Send the best two, not the whole book.</li><li>Choosing good keywords means guessing what people will type.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">lore</span><span class="pill">retrieval</span><span class="pill">keyword</span><span class="pill">score</span><span class="pill">sort</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Five pages</strong><p style="margin:8px 0 0">Write five lore entries for your own world. Each one needs at least three words, and one or two sentences of text.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Five entries, in the same shape as the ones in world.js.</p></div><div class="card"><strong>Challenge 2. Be the search engine</strong><p style="margin:8px 0 0">Score every entry in the world.js lore for this question: &#x27;Can I buy oil for the lamp from Pim?&#x27; Write down the two that win.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> A list of scores, and two winners.</p></div><div class="card"><strong>Challenge 3. Break the search</strong><p style="margin:8px 0 0">Find a question about Gull Rock that a person would understand easily, but that matches no entry at all.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> One question, and the word you would add to fix it.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-13.html">week 13's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 14</p>
+<h2>Referees and cheats</h2>
+<p class="lead">Your storyteller still bends the truth now and then. Today a second AI checks the first one&#x27;s work. Then everyone tries to break everyone else&#x27;s game.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>One AI can check another, and it catches a lot. It does not catch everything.</li><li>A judge can miss a foul, or blow the whistle for nothing. You choose which matters more.</li><li>If the checker breaks, the game must carry on.</li><li>A rule in a prompt is a request. A rule in code is a wall.</li><li>Anything that really matters has to be a wall.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">referee</span><span class="pill">judge</span><span class="pill">prompt injection</span><span class="pill">false alarm</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Fair or foul?</strong><p style="margin:8px 0 0">Write six one-sentence stories about this fact: &#x27;You go north to Cliff Path.&#x27; Make three fair and three foul, and mix them up. Try them on somebody at home.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Six stories, and a note of which one fooled them.</p></div><div class="card"><strong>Challenge 2. Walls and requests</strong><p style="margin:8px 0 0">Go through your own project. Find three rules that are walls, and two that are only requests.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> Five rules, sorted, each with the name of the function it lives in.</p></div><div class="card"><strong>Challenge 3. Get your world ready</strong><p style="margin:8px 0 0">Finish your own world on paper: five places, three jobs, two people, one creature, five pages of lore. Next week it goes in.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> It is all on paper, and you could type it up in half an hour.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-14.html">week 14's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section><section class="chapter">
+<p class="eyebrow">Chapter 15</p>
+<h2>Demo day</h2>
+<p class="lead">Your game, your world, your name on it. Today you put your own world in, show it to people, and explain how it works to somebody who has never seen it.</p>
+<h3>What you learned</h3>
+<ul class="tight"><li>The AI tells the story. Your code decides what is true.</li><li>Keep data and rules apart, and one engine makes many games.</li><li>Tools let an AI ask. They never let it decide.</li><li>Check what an AI gives you, and have a plan for when it is wrong.</li><li>Anything that really matters has to be a wall, not a request.</li></ul>
+<h3>Words to know</h3>
+<p><span class="pill">demo</span><span class="pill">credits</span><span class="pill">explain</span><span class="pill">next steps</span></p>
+<h3>Challenges</h3>
+<div class="card"><strong>Challenge 1. Explain it to somebody</strong><p style="margin:8px 0 0">Show your game to somebody at home (the rules run anywhere, the stories need the school network). Explain in your own words what the AI does, and what your code does.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> They could explain it back to you.</p></div><div class="card"><strong>Challenge 2. Write the sequel</strong><p style="margin:8px 0 0">Plan one thing you would add with another five weeks. Say which parts are data, which are rules, and which are the AI&#x27;s job.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> One page, with three headings.</p></div><div class="card"><strong>Challenge 3. Find the wall</strong><p style="margin:8px 0 0">Look at an AI you use outside school. Guess one thing it can never do, and work out whether that is a wall or a request.</p><p class="muted" style="margin:8px 0 0;font-size:13px"><strong>Done when:</strong> One example, and your reason.</p></div>
+<h3>Stuck?</h3>
+<p class="muted">Open <a href="week-15.html">week 15's code</a> and compare it with yours line by line.
+The green lines are the ones added that week.</p>
+</section>
+</div>
+<footer>&copy; 2026 UTG Academy</footer>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = document.getElementById(btn.getAttribute('data-copy'));
+    var text = Array.prototype.map.call(pre.querySelectorAll('td.src'), function(td){ return td.textContent; }).join('\n');
+    navigator.clipboard.writeText(text).then(function(){
+      var was = btn.textContent; btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = was; }, 1400);
+    });
+  });
+});
+document.querySelectorAll('[data-tabs]').forEach(function(group){
+  group.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      group.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+      tab.classList.add('active');
+      var owner = group.parentElement;
+      owner.querySelectorAll('[data-pane]').forEach(function(pane){
+        pane.style.display = pane.getAttribute('data-pane') === tab.getAttribute('data-for') ? '' : 'none';
+      });
+    });
+  });
+});
+</script>
